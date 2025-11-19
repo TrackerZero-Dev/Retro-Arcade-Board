@@ -392,8 +392,36 @@ export const FlappyFly: React.FC<FlappyFlyProps> = ({ onBack }) => {
                   {/* Pipes */}
                   {Array.from({ length: NUM_PIPE_PAIRS }).map((_, i) => (
                     <React.Fragment key={i}>
-                        <div ref={el => pipeRefs.current[i * 2] = el} className="absolute z-10" style={{ top: 0, width: PIPE_WIDTH, backgroundColor: theme.gridLines, border: `2px solid ${theme.boardBackground}`, boxShadow: 'inset 0 0 10px rgba(0,0,0,0.3)', willChange: 'transform' }} />
-                        <div ref={el => pipeRefs.current[i * 2 + 1] = el} className="absolute z-10" style={{ width: PIPE_WIDTH, height: GAME_HEIGHT, backgroundColor: theme.gridLines, border: `2px solid ${theme.boardBackground}`, boxShadow: 'inset 0 0 10px rgba(0,0,0,0.3)', willChange: 'transform' }} />
+                      {/* Top Pipe */}
+                      <div
+                        ref={el => pipeRefs.current[i * 2] = el}
+                        className="absolute z-10 flex flex-col"
+                        style={{
+                          top: 0,
+                          width: PIPE_WIDTH,
+                          willChange: 'transform, height'
+                        }}
+                      >
+                        <div className="w-full flex-1 relative" style={{ backgroundColor: theme.gridLines, borderLeft: `2px solid ${theme.boardBackground}`, borderRight: `2px solid ${theme.boardBackground}` }}>
+                           <div className="absolute inset-0" style={{ background: 'linear-gradient(90deg, rgba(0,0,0,0.2) 0%, transparent 40%, transparent 60%, rgba(0,0,0,0.2) 100%)' }} />
+                        </div>
+                        <div className="w-[110%] h-8 self-center" style={{ backgroundColor: theme.gridLines, border: `2px solid ${theme.boardBackground}`, borderRadius: '6px 6px 0 0', boxShadow: 'inset 0 4px 6px rgba(0,0,0,0.4)' }} />
+                      </div>
+                      {/* Bottom Pipe */}
+                      <div
+                        ref={el => pipeRefs.current[i * 2 + 1] = el}
+                        className="absolute z-10 flex flex-col"
+                        style={{
+                          width: PIPE_WIDTH,
+                          height: GAME_HEIGHT,
+                          willChange: 'transform, top'
+                        }}
+                      >
+                        <div className="w-[110%] h-8 self-center" style={{ backgroundColor: theme.gridLines, border: `2px solid ${theme.boardBackground}`, borderRadius: '0 0 6px 6px', boxShadow: 'inset 0 -4px 6px rgba(0,0,0,0.4)' }} />
+                        <div className="w-full flex-1 relative" style={{ backgroundColor: theme.gridLines, borderLeft: `2px solid ${theme.boardBackground}`, borderRight: `2px solid ${theme.boardBackground}` }}>
+                           <div className="absolute inset-0" style={{ background: 'linear-gradient(90deg, rgba(0,0,0,0.2) 0%, transparent 40%, transparent 60%, rgba(0,0,0,0.2) 100%)' }} />
+                        </div>
+                      </div>
                     </React.Fragment>
                   ))}
 
