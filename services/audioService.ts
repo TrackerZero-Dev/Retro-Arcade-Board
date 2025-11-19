@@ -1,0 +1,397 @@
+import { SoundEvent } from "../types";
+
+interface MusicProfile {
+  tempo: number;
+  notes: number[];
+  oscType: OscillatorType;
+  attack: number;
+  decay: number;
+  filterFreq?: number;
+}
+
+class AudioService {
+  private ctx: AudioContext | null = null;
+  private musicGain: GainNode | null = null;
+  private sfxGain: GainNode | null = null;
+  private musicVolume: number = 0.3;
+  private sfxVolume: number = 0.4;
+  private isPlayingMusic: boolean = false;
+  private nextNoteTime: number = 0;
+  private timerID: number | null = null;
+  private musicSequence: number = 0;
+  private initialized: boolean = false;
+  private currentTheme: string = 'Cyberpunk';
+
+  // Musical Profiles for each theme
+  private profiles: Record<string, MusicProfile> = {
+    'Cyberpunk': {
+      tempo: 0.2, // Fast
+      oscType: 'sawtooth',
+      attack: 0.01,
+      decay: 0.1,
+      notes: [110, 110, 130.81, 130.81, 146.83, 146.83, 98, 98], // Driving Bass
+      filterFreq: 2000
+    },
+    'Retro Handheld': {
+      tempo: 0.25, // Standard
+      oscType: 'square',
+      attack: 0.001,
+      decay: 0.15,
+      // Classic-ish intervals
+      notes: [329.63, 246.94, 261.63, 293.66, 261.63, 246.94, 220.00, 246.94], 
+      filterFreq: 8000
+    },
+    'Vaporwave': {
+      tempo: 0.35, // Slow, chill
+      oscType: 'triangle',
+      attack: 0.05,
+      decay: 0.3,
+      // Major 7th feel
+      notes: [130.81, 164.81, 196.00, 246.94, 196.00, 164.81, 130.81, 98.00], 
+      filterFreq: 800
+    },
+    'Dark Mode': {
+      tempo: 0.4, // Very slow
+      oscType: 'sine',
+      attack: 0.1,
+      decay: 0.4,
+      notes: [55, 0, 65.41, 0, 49, 0, 73.42, 0], // Deep sub bass with pauses
+      filterFreq: 400
+    }
+  };
+
+  constructor() {
+    // Postpone initialization
+  }
+
+  public init() {
+    if (this.initialized) return;
+    
+    const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
+    if (AudioContextClass) {
+      this.ctx = new AudioContextClass();
+      
+      this.musicGain = this.ctx.createGain();
+      this.sfxGain = this.ctx.createGain();
+
+      this.musicGain.gain.value = this.musicVolume;
+      this.sfxGain.gain.value = this.sfxVolume;
+
+      this.musicGain.connect(this.ctx.destination);
+      this.sfxGain.connect(this.ctx.destination);
+      
+      this.initialized = true;
+    }
+  }
+
+  public setTheme(themeName: string) {
+    if (this.profiles[themeName]) {
+      this.currentTheme = themeName;
+    }
+  }
+
+  public resume() {
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume();
+    }
+  }
+
+  public setVolumes(music: number, sfx: number) {
+    this.musicVolume = music / 100;
+    this.sfxVolume = sfx / 100;
+    
+    if (this.musicGain) {
+        this.musicGain.gain.setTargetAtTime(this.musicVolume, this.ctx?.currentTime || 0, 0.1);
+    }
+    if (this.sfxGain) {
+        this.sfxGain.gain.setTargetAtTime(this.sfxVolume, this.ctx?.currentTime || 0, 0.1);
+    }
+  }
+
+  // --- Music Scheduler ---
+
+  public startMusic() {
+    if (!this.initialized) this.init();
+    this.resume();
+    
+    if (this.isPlayingMusic) return;
+    this.isPlayingMusic = true;
+    this.musicSequence = 0;
+    this.nextNoteTime = this.ctx!.currentTime;
+    this.scheduler();
+  }
+
+  public stopMusic() {
+    this.isPlayingMusic = false;
+    if (this.timerID !== null) {
+      window.clearTimeout(this.timerID);
+      this.timerID = null;
+    }
+  }
+
+  private scheduler() {
+    if (!this.ctx || !this.isPlayingMusic) return;
+
+    // Schedule ahead
+    while (this.nextNoteTime < this.ctx.currentTime + 0.1) {
+      this.playNote(this.nextNoteTime);
+      const profile = this.profiles[this.currentTheme] || this.profiles['Cyberpunk'];
+      this.nextNoteTime += profile.tempo;
+    }
+    
+    this.timerID = window.setTimeout(() => this.scheduler(), 25);
+  }
+
+  private playNote(time: number) {
+    if (!this.ctx || !this.musicGain) return;
+
+    const profile = this.profiles[this.currentTheme] || this.profiles['Cyberpunk'];
+
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    
+    // Optional Filter for nicer sound
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = profile.filterFreq || 1000;
+
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.musicGain);
+
+    // Get frequency (loop through notes)
+    const noteIndex = this.musicSequence % profile.notes.length;
+    const freq = profile.notes[noteIndex];
+
+    if (freq > 0) { // 0 is a rest
+        osc.type = profile.oscType;
+        osc.frequency.value = freq;
+        
+        // Envelope
+        gain.gain.setValueAtTime(0, time);
+        gain.gain.linearRampToValueAtTime(0.5, time + profile.attack);
+        gain.gain.exponentialRampToValueAtTime(0.01, time + profile.attack + profile.decay);
+
+        osc.start(time);
+        osc.stop(time + profile.attack + profile.decay + 0.1);
+    }
+
+    // Rhythm: Hi-hats and Kicks logic based on sequence
+    if (this.currentTheme === 'Dark Mode') {
+       // Sparse percussion
+       if (this.musicSequence % 8 === 0) this.playKick(time);
+    } else {
+       // Standard beat
+       if (this.musicSequence % 2 !== 0) this.playHiHat(time);
+       if (this.musicSequence % 4 === 0) this.playKick(time);
+    }
+
+    this.musicSequence++;
+  }
+
+  private playHiHat(time: number) {
+      if (!this.ctx || !this.musicGain) return;
+      
+      // Different hats for different themes
+      const isRetro = this.currentTheme === 'Retro Handheld';
+      
+      const bufferSize = this.ctx.sampleRate * 0.05;
+      const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+          data[i] = isRetro ? (Math.random() > 0.5 ? 1 : -1) : (Math.random() * 2 - 1);
+      }
+      
+      const noise = this.ctx.createBufferSource();
+      noise.buffer = buffer;
+      
+      const noiseFilter = this.ctx.createBiquadFilter();
+      noiseFilter.type = 'highpass';
+      noiseFilter.frequency.value = isRetro ? 3000 : 7000;
+      
+      const noiseEnvelope = this.ctx.createGain();
+      noiseEnvelope.gain.setValueAtTime(isRetro ? 0.15 : 0.3, time);
+      noiseEnvelope.gain.exponentialRampToValueAtTime(0.01, time + 0.05);
+      
+      noise.connect(noiseFilter);
+      noiseFilter.connect(noiseEnvelope);
+      noiseEnvelope.connect(this.musicGain);
+      
+      noise.start(time);
+  }
+
+  private playKick(time: number) {
+     if (!this.ctx || !this.musicGain) return;
+     
+     const isChill = this.currentTheme === 'Vaporwave';
+     
+     const osc = this.ctx.createOscillator();
+     const gain = this.ctx.createGain();
+     
+     osc.connect(gain);
+     gain.connect(this.musicGain);
+     
+     osc.frequency.setValueAtTime(isChill ? 100 : 150, time);
+     osc.frequency.exponentialRampToValueAtTime(0.01, time + 0.5);
+     
+     gain.gain.setValueAtTime(isChill ? 0.6 : 0.8, time);
+     gain.gain.exponentialRampToValueAtTime(0.01, time + 0.5);
+     
+     osc.start(time);
+     osc.stop(time + 0.5);
+  }
+
+  // --- Sound Effects ---
+  // (Kept mostly the same, ensuring initialized check)
+  public playSound(event: SoundEvent) {
+    if (!this.ctx || !this.initialized) return;
+    this.resume();
+
+    const t = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.connect(gain);
+    gain.connect(this.sfxGain!);
+
+    switch (event) {
+      case 'move':
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(600, t);
+        gain.gain.setValueAtTime(0.05, t);
+        gain.gain.exponentialRampToValueAtTime(0.01, t + 0.05);
+        osc.start(t);
+        osc.stop(t + 0.05);
+        break;
+
+      case 'rotate':
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(400, t);
+        osc.frequency.linearRampToValueAtTime(600, t + 0.05);
+        gain.gain.setValueAtTime(0.05, t);
+        gain.gain.linearRampToValueAtTime(0, t + 0.1);
+        osc.start(t);
+        osc.stop(t + 0.1);
+        break;
+      
+      case 'place':
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(800, t);
+        osc.frequency.exponentialRampToValueAtTime(400, t + 0.1);
+        gain.gain.setValueAtTime(0.1, t);
+        gain.gain.linearRampToValueAtTime(0, t + 0.1);
+        osc.start(t);
+        osc.stop(t + 0.1);
+        break;
+
+      case 'drop':
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(200, t);
+        osc.frequency.exponentialRampToValueAtTime(50, t + 0.2);
+        gain.gain.setValueAtTime(0.1, t);
+        gain.gain.linearRampToValueAtTime(0, t + 0.2);
+        osc.start(t);
+        osc.stop(t + 0.2);
+        break;
+        
+      case 'hardDrop':
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(300, t);
+        osc.frequency.exponentialRampToValueAtTime(10, t + 0.2);
+        gain.gain.setValueAtTime(0.2, t);
+        gain.gain.linearRampToValueAtTime(0, t + 0.2);
+        osc.start(t);
+        osc.stop(t + 0.2);
+        break;
+
+      case 'clear':
+        const notes = [523.25, 659.25, 783.99, 1046.50]; 
+        notes.forEach((freq, i) => {
+            const o = this.ctx!.createOscillator();
+            const g = this.ctx!.createGain();
+            o.type = 'square';
+            o.frequency.value = freq;
+            o.connect(g);
+            g.connect(this.sfxGain!);
+            
+            const start = t + i * 0.05;
+            g.gain.setValueAtTime(0, start);
+            g.gain.linearRampToValueAtTime(0.1, start + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.001, start + 0.3);
+            o.start(start);
+            o.stop(start + 0.3);
+        });
+        break;
+
+      case 'eat':
+        // High pitched cute blip
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, t);
+        osc.frequency.exponentialRampToValueAtTime(1760, t + 0.1);
+        gain.gain.setValueAtTime(0.1, t);
+        gain.gain.linearRampToValueAtTime(0, t + 0.1);
+        osc.start(t);
+        osc.stop(t + 0.1);
+        break;
+      
+      case 'flap':
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(800, t);
+        osc.frequency.exponentialRampToValueAtTime(1200, t + 0.05);
+        gain.gain.setValueAtTime(0.05, t);
+        gain.gain.linearRampToValueAtTime(0, t + 0.05);
+        osc.start(t);
+        osc.stop(t + 0.05);
+        break;
+
+      case 'scorePoint':
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(1046.50, t); // C6
+        gain.gain.setValueAtTime(0.1, t);
+        gain.gain.exponentialRampToValueAtTime(0.01, t + 0.1);
+        osc.start(t);
+        osc.stop(t + 0.1);
+        break;
+        
+      case 'levelUp':
+        const lvlNotes = [440, 554, 659, 880, 1108, 1318]; 
+        lvlNotes.forEach((freq, i) => {
+            const o = this.ctx!.createOscillator();
+            const g = this.ctx!.createGain();
+            o.type = 'sawtooth';
+            o.frequency.value = freq;
+            o.connect(g);
+            g.connect(this.sfxGain!);
+            
+            const start = t + i * 0.06;
+            g.gain.setValueAtTime(0, start);
+            g.gain.linearRampToValueAtTime(0.1, start + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.001, start + 0.4);
+            o.start(start);
+            o.stop(start + 0.4);
+        });
+        break;
+
+      case 'gameOver':
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(300, t);
+        osc.frequency.exponentialRampToValueAtTime(10, t + 1.5);
+        
+        const lfo = this.ctx.createOscillator();
+        lfo.frequency.value = 10;
+        const lfoGain = this.ctx.createGain();
+        lfoGain.gain.value = 50;
+        lfo.connect(lfoGain);
+        lfoGain.connect(osc.frequency);
+        lfo.start(t);
+        lfo.stop(t + 1.5);
+
+        gain.gain.setValueAtTime(0.3, t);
+        gain.gain.linearRampToValueAtTime(0, t + 1.5);
+        osc.start(t);
+        osc.stop(t + 1.5);
+        break;
+    }
+  }
+}
+
+export const audioService = new AudioService();
