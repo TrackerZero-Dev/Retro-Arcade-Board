@@ -214,10 +214,10 @@ export const Tetris: React.FC<TetrisProps> = ({ onBack }) => {
       style={{ backgroundColor: theme.background }}
     >
       {/* Game Container */}
-      <div className="w-full h-full max-w-7xl flex flex-col md:flex-row landscape:flex-row items-center justify-center md:gap-12 landscape:gap-4">
+      <div className="w-full h-full max-w-7xl flex flex-col md:flex-row landscape:flex-row items-stretch justify-center md:gap-12 landscape:gap-4">
         
         {/* Left Column: Header / Stats */}
-        <div className="w-full md:w-auto landscape:w-auto shrink-0 flex flex-col gap-2 md:gap-6 items-center md:items-end p-2 md:p-0 order-1 z-10 relative">
+        <div className="w-full md:w-auto landscape:w-auto shrink-0 flex flex-col items-center md:items-end p-2 md:p-0 order-1 z-10 relative">
           
           {/* Header Row */}
           <div className="w-full flex justify-between md:flex-col md:items-end items-center px-2 md:px-0">
@@ -293,7 +293,7 @@ export const Tetris: React.FC<TetrisProps> = ({ onBack }) => {
           </div>
 
           {/* Desktop/Landscape Stats Panel */}
-          <div className="hidden md:flex landscape:flex flex-col gap-4 w-full max-w-[240px]">
+          <div className="hidden md:flex landscape:flex flex-col gap-4 w-full max-w-[240px] mt-auto">
              <div className="bg-black/20 p-4 rounded-xl border-2 backdrop-blur-sm" style={{ borderColor: theme.accentColor }}>
               <p className="text-xs font-bold tracking-wider mb-1 opacity-80" style={{ color: theme.textColor }}>HIGH SCORE ({difficulty})</p>
               <p className="text-4xl landscape:text-2xl font-retro leading-none" style={{ color: theme.textColor }}>
@@ -340,7 +340,7 @@ export const Tetris: React.FC<TetrisProps> = ({ onBack }) => {
 
         {/* Center Play Area (Board and mobile controls) */}
         <div className="flex-1 min-h-0 w-full flex flex-col landscape:flex-row items-center justify-center order-2 py-1 px-2 md:p-0 overflow-hidden landscape:gap-4">
-           <div className="relative h-full w-auto aspect-[10/20] max-w-full">
+           <div className="relative h-full w-full max-w-full">
              <div className="w-full h-full relative p-1 md:p-4 rounded-xl shadow-2xl bg-black/40 border-2 md:border-4 backdrop-blur-sm" style={{ borderColor: theme.accentColor }}>
                 <Board grid={grid} activePiece={activePiece} theme={theme} />
                 
@@ -424,7 +424,7 @@ export const Tetris: React.FC<TetrisProps> = ({ onBack }) => {
         </div>
 
         {/* Right Column: Next Piece (Desktop/Landscape) */}
-        <div className="hidden md:flex landscape:flex flex-1 w-full md:w-auto landscape:w-auto flex-col items-start gap-6 order-3">
+        <div className="hidden md:flex landscape:flex w-full md:w-auto landscape:w-auto flex-col items-start order-3">
            <div className="bg-black/20 p-6 rounded-xl border-2 flex flex-col items-center w-full max-w-[240px]" style={{ borderColor: theme.accentColor }}>
               <p className="text-xs font-bold tracking-wider mb-4 opacity-80 self-start" style={{ color: theme.textColor }}>NEXT PIECE</p>
               <div className="transform scale-125 my-2">
@@ -432,7 +432,7 @@ export const Tetris: React.FC<TetrisProps> = ({ onBack }) => {
               </div>
            </div>
            
-           <div className="bg-black/20 p-6 rounded-xl border border-white/10 w-full max-w-[240px]">
+           <div className="bg-black/20 p-6 rounded-xl border border-white/10 w-full max-w-[240px] mt-auto">
              <h3 className="text-xs font-bold tracking-wider mb-2 opacity-60" style={{ color: theme.textColor }}>CONTROLS</h3>
              <ul className="text-xs space-y-2 opacity-80 font-mono" style={{ color: theme.textColor }}>
                <li className="flex justify-between"><span>Move</span> <span>← →</span></li>

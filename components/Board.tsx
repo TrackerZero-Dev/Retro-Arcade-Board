@@ -40,7 +40,6 @@ export const Board: React.FC<BoardProps> = React.memo(({ grid, activePiece, them
         backgroundColor: theme.boardBackground,
         width: '100%',
         height: '100%',
-        aspectRatio: `${BOARD_WIDTH}/${BOARD_HEIGHT}`,
       }}
     >
       {displayGrid.map((row, y) =>
