@@ -345,18 +345,18 @@ export const FlappyFly: React.FC<FlappyFlyProps> = ({ onBack }) => {
     <div className="h-[100dvh] w-full flex flex-col landscape:flex-row items-stretch justify-center transition-colors duration-500 overflow-hidden touch-none select-none p-2 md:p-4"
          style={{ backgroundColor: theme.background, color: theme.textColor }}>
       
-      {/* Left Panel */}
-      <div className="landscape:basis-1/5 w-full flex flex-col items-center justify-center p-2 gap-4">
-        <div className="w-full max-w-lg flex justify-between items-center z-20 shrink-0">
-            <button onClick={onBack} aria-label="Back to menu" className="p-2 rounded-lg hover:bg-white/10"><HomeIcon /></button>
-            <h1 className="text-2xl landscape:text-3xl font-black italic" style={{color: theme.accentColor}}>FLAPPY FLY</h1>
-            <div className="flex gap-2">
+      {/* LANDSCAPE LEFT COLUMN (Hidden in Portrait) */}
+      <div className="hidden landscape:flex w-full basis-1/4 flex-col items-center justify-center p-4 gap-6 z-10">
+        <div className="flex items-center justify-between w-full max-w-[240px]">
+            <button onClick={onBack} aria-label="Back to menu" className="p-2 rounded-lg hover:bg-white/10 border-2 border-transparent hover:border-white/10"><HomeIcon /></button>
+            <h1 className="text-3xl font-black italic" style={{color: theme.accentColor}}>FLAPPY FLY</h1>
+        </div>
+         <div className="flex gap-2 w-full max-w-[240px] justify-center">
                 <button onClick={() => { setGameState('paused'); setShowTutorial(true); }} aria-label="How to play" className="p-2 rounded-lg hover:bg-white/10"><QuestionMarkIcon /></button>
                 <button onClick={() => setCurrentThemeIndex(i => (i + 1) % THEMES.length)} aria-label="Change theme" className="p-2 rounded-lg hover:bg-white/10" style={{color: theme.accentColor}}><ThemeIcon /></button>
                 <button onClick={() => { setGameState('paused'); setShowSettings(true); }} aria-label="Settings" className="p-2 rounded-lg hover:bg-white/10"><SettingsIcon /></button>
-            </div>
         </div>
-        <div className="hidden landscape:flex flex-col gap-4 w-full max-w-[240px]">
+        <div className="flex flex-col gap-4 w-full max-w-[240px]">
             <div className="bg-black/20 p-4 rounded-xl border-2 backdrop-blur-sm" style={{ borderColor: theme.accentColor }}>
                 <p className="text-xs font-bold tracking-wider mb-1 opacity-80">SCORE</p>
                 <p className="text-4xl font-retro leading-none">{score}</p>
@@ -368,8 +368,33 @@ export const FlappyFly: React.FC<FlappyFlyProps> = ({ onBack }) => {
         </div>
       </div>
 
-      {/* Center Panel (Game Area) */}
-      <div ref={gameWrapperRef} className="flex-1 landscape:basis-3/5 flex items-center justify-center min-h-0 min-w-0 w-full">
+      {/* PORTRAIT HEADER (Hidden in Landscape) */}
+      <div className="landscape:hidden w-full shrink-0 flex flex-col gap-2 px-2 pb-2">
+          <div className="flex items-center justify-between">
+               <div className="flex items-center gap-2">
+                    <button onClick={onBack} className="p-2 rounded-lg bg-black/20"><HomeIcon /></button>
+                    <h1 className="text-2xl font-black italic" style={{ color: theme.accentColor }}>FLAPPY FLY</h1>
+               </div>
+               <div className="flex items-center gap-2">
+                    <button onClick={() => { setGameState('paused'); setShowTutorial(true); }} className="p-2 rounded-lg bg-black/20"><QuestionMarkIcon /></button>
+                    <button onClick={() => setCurrentThemeIndex(i => (i + 1) % THEMES.length)} className="p-2 rounded-lg bg-black/20" style={{color: theme.accentColor}}><ThemeIcon /></button>
+                    <button onClick={() => { setGameState('paused'); setShowSettings(true); }} className="p-2 rounded-lg bg-black/20"><SettingsIcon /></button>
+               </div>
+          </div>
+          <div className="flex gap-2 w-full">
+                <div className="flex-1 bg-black/20 p-2 rounded border border-white/10 flex justify-between items-center">
+                  <span className="text-[10px] font-bold opacity-50">SCORE</span>
+                  <span className="text-xl font-mono" style={{color: theme.accentColor}}>{score}</span>
+                </div>
+                <div className="flex-1 bg-black/20 p-2 rounded border border-white/10 flex justify-between items-center">
+                  <span className="text-[10px] font-bold opacity-50">BEST</span>
+                  <span className="text-xl font-mono">{highScoreForDifficulty}</span>
+                </div>
+           </div>
+      </div>
+
+      {/* CENTER COLUMN (Game Area) */}
+      <div ref={gameWrapperRef} className="flex-grow landscape:flex-grow-0 landscape:basis-1/2 w-full flex items-center justify-center min-h-0">
           <div style={{ transform: `scale(${scale})`, transformOrigin: 'center' }}>
               <div id="flappy-game-area" className="relative overflow-hidden shadow-2xl rounded-lg border-2" style={{ width: GAME_WIDTH, height: GAME_HEIGHT, borderColor: theme.accentColor, backgroundColor: theme.boardBackground }}>
                   <div className="absolute top-2 right-2 z-50 flex gap-2">
@@ -383,12 +408,6 @@ export const FlappyFly: React.FC<FlappyFlyProps> = ({ onBack }) => {
                           </button>
                         </>
                       )}
-                  </div>
-                  
-                  <div className="absolute top-0 left-1/2 -translate-x-1/2 flex items-center gap-8 z-30 px-6 py-2 bg-black/20 backdrop-blur-sm rounded-b-2xl border-b-2 border-x-2 landscape:hidden" style={{ borderColor: theme.accentColor + '80' }}>
-                      <div className="text-center"><p className="text-xs font-bold opacity-75 tracking-widest">SCORE</p><p className="text-4xl font-retro drop-shadow-lg">{score}</p></div>
-                      <div className="w-px h-10 bg-white/20"></div>
-                      <div className="text-center"><p className="text-xs font-bold opacity-75 tracking-widest">BEST</p><p className="text-4xl font-retro drop-shadow-lg">{highScoreForDifficulty}</p></div>
                   </div>
                   
                   <Bird theme={theme} ref={birdRef} />
@@ -413,8 +432,8 @@ export const FlappyFly: React.FC<FlappyFlyProps> = ({ onBack }) => {
           </div>
       </div>
 
-      {/* Right Panel */}
-      <div className="w-full landscape:basis-1/5 hidden landscape:flex flex-col items-center justify-center p-4">
+      {/* LANDSCAPE RIGHT COLUMN (Hidden in Portrait) */}
+      <div className="hidden landscape:flex w-full basis-1/4 flex-col items-center justify-center p-4 z-10">
         <div className="w-full max-w-[240px] p-4 rounded-xl bg-black/20 border border-white/10 text-center">
             <h3 className="text-xs font-bold tracking-wider mb-2 opacity-60">HOW TO PLAY</h3>
             <p className="text-sm opacity-80">Tap anywhere or press <span className="font-mono p-1 rounded bg-black/50">SPACE</span> to flap.</p>

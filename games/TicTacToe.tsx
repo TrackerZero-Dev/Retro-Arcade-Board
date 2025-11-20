@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useCallback } from 'react';
 import { audioService } from '../services/audioService';
 import { THEMES } from '../constants';
@@ -314,60 +315,81 @@ export const TicTacToe: React.FC<TicTacToeProps> = ({ onBack }) => {
         className="h-[100dvh] w-full flex flex-col landscape:flex-row items-stretch justify-center transition-colors duration-500 overflow-hidden touch-none select-none p-4"
         style={{ backgroundColor: theme.background, color: theme.textColor }}
     >
-        {/* Left Panel */}
-        <div className="w-full landscape:basis-1/4 flex flex-col p-4 items-center justify-center gap-4">
-            <div className="w-full max-w-md flex justify-between items-center">
-                <button onClick={onBack} className="p-2 rounded-lg hover:bg-white/10" aria-label="Back to menu"><HomeIcon /></button>
-                <h1 className="text-2xl landscape:text-3xl font-black italic" style={{ color: theme.accentColor }}>TIC TAC TOE</h1>
-                <div className="flex gap-2">
-                    <button onClick={() => setShowTutorial(true)} className="p-2 rounded-lg hover:bg-white/10" aria-label="How to Play"><QuestionMarkIcon /></button>
-                    <button onClick={() => setCurrentThemeIndex(i => (i + 1) % THEMES.length)} className="p-2 rounded-lg hover:bg-white/10" style={{color: theme.accentColor}} aria-label="Change theme"><ThemeIcon /></button>
-                    <button onClick={() => setShowSettings(true)} className="p-2 rounded-lg hover:bg-white/10" aria-label="Settings"><SettingsIcon /></button>
-                </div>
+        {/* LANDSCAPE LEFT COLUMN (Hidden in Portrait) */}
+        <div className="hidden landscape:flex w-full basis-1/4 flex-col items-center justify-center p-4 gap-6 z-10">
+            <div className="flex items-center justify-between w-full max-w-[240px]">
+                <button onClick={onBack} className="p-2 rounded-lg hover:bg-white/10 border-2 border-transparent hover:border-white/10" aria-label="Back to menu"><HomeIcon /></button>
+                <h1 className="text-2xl font-black italic" style={{ color: theme.accentColor }}>TIC TAC TOE</h1>
             </div>
-            <div className="w-full max-w-sm text-center mt-6">
-                <p className="text-xs font-bold opacity-50 mb-2">STATS FOR {difficulty.toUpperCase()}</p>
-                <div className="flex landscape:flex-col gap-4 justify-center text-center p-4 rounded-lg bg-black/20 border border-white/10">
-                    <div className="flex-1">
-                        <p className="text-xs font-bold opacity-50">WINS</p>
-                        <p className="text-3xl font-mono" style={{color: theme.accentColor}}>{statsForDifficulty.player}</p>
+             <div className="flex gap-2 w-full max-w-[240px] justify-center">
+                 <button onClick={() => setShowTutorial(true)} className="p-2 rounded-lg hover:bg-white/10" aria-label="How to Play"><QuestionMarkIcon /></button>
+                 <button onClick={() => setCurrentThemeIndex(i => (i + 1) % THEMES.length)} className="p-2 rounded-lg hover:bg-white/10" style={{color: theme.accentColor}} aria-label="Change theme"><ThemeIcon /></button>
+                 <button onClick={() => setShowSettings(true)} className="p-2 rounded-lg hover:bg-white/10" aria-label="Settings"><SettingsIcon /></button>
+            </div>
+            <div className="w-full max-w-[240px] bg-black/20 p-4 rounded-xl border border-white/10">
+                <p className="text-xs font-bold opacity-50 mb-2">STATS ({difficulty})</p>
+                <div className="flex justify-between text-center gap-2">
+                    <div>
+                        <p className="text-[10px] opacity-50">WIN</p>
+                        <p className="text-2xl font-mono" style={{color: theme.accentColor}}>{statsForDifficulty.player}</p>
                     </div>
-                    <div className="flex-1">
-                        <p className="text-xs font-bold opacity-50">DRAWS</p>
-                        <p className="text-3xl font-mono">{statsForDifficulty.draws}</p>
+                    <div>
+                        <p className="text-[10px] opacity-50">DRAW</p>
+                        <p className="text-2xl font-mono">{statsForDifficulty.draws}</p>
                     </div>
-                    <div className="flex-1">
-                        <p className="text-xs font-bold opacity-50">LOSSES</p>
-                        <p className="text-3xl font-mono text-red-500">{statsForDifficulty.ai}</p>
+                    <div>
+                        <p className="text-[10px] opacity-50">LOSS</p>
+                        <p className="text-2xl font-mono text-red-500">{statsForDifficulty.ai}</p>
                     </div>
                 </div>
             </div>
         </div>
 
-        {/* Center Panel */}
-        <div className="flex-1 w-full landscape:basis-2/4 flex flex-col items-center justify-center relative p-4 min-h-0 min-w-0">
+        {/* PORTRAIT HEADER (Hidden in Landscape) */}
+        <div className="landscape:hidden w-full shrink-0 flex flex-col gap-2 pb-4">
+             <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                    <button onClick={onBack} className="p-2 rounded-lg bg-black/20"><HomeIcon /></button>
+                    <h1 className="text-2xl font-black italic" style={{ color: theme.accentColor }}>TIC TAC TOE</h1>
+                </div>
+                <div className="flex gap-2">
+                    <button onClick={() => setShowTutorial(true)} className="p-2 rounded-lg bg-black/20"><QuestionMarkIcon /></button>
+                    <button onClick={() => setCurrentThemeIndex(i => (i + 1) % THEMES.length)} className="p-2 rounded-lg bg-black/20" style={{color: theme.accentColor}}><ThemeIcon /></button>
+                    <button onClick={() => setShowSettings(true)} className="p-2 rounded-lg bg-black/20"><SettingsIcon /></button>
+                </div>
+             </div>
+             <div className="flex justify-center text-center gap-4 bg-black/20 p-2 rounded-lg">
+                    <div><span className="text-[10px] opacity-50 block">WIN</span><span className="font-mono font-bold">{statsForDifficulty.player}</span></div>
+                    <div><span className="text-[10px] opacity-50 block">DRAW</span><span className="font-mono font-bold">{statsForDifficulty.draws}</span></div>
+                    <div><span className="text-[10px] opacity-50 block">LOSS</span><span className="font-mono font-bold">{statsForDifficulty.ai}</span></div>
+             </div>
+        </div>
+
+        {/* CENTER COLUMN (Board) */}
+        <div className="flex-grow landscape:flex-grow-0 landscape:basis-1/2 w-full flex flex-col items-center justify-center relative p-2 min-h-0">
             <div className="w-full max-w-md flex flex-col items-center justify-center relative">
                 <div className="h-12 flex items-center justify-center mb-2">
-                    <p className="font-bold text-lg tracking-wider transition-opacity duration-300">{getStatusMessage()}</p>
+                    <p className="font-bold text-lg tracking-wider transition-opacity duration-300 bg-black/30 px-4 py-1 rounded-full border border-white/10">{getStatusMessage()}</p>
                 </div>
-                <div className="grid grid-cols-3 grid-rows-3 gap-2 w-full aspect-square shadow-2xl rounded-lg p-2" style={{ backgroundColor: gridBgColor, borderColor: theme.accentColor }}>
+                <div className="grid grid-cols-3 grid-rows-3 gap-2 w-full aspect-square shadow-2xl rounded-xl p-2 border-2" style={{ backgroundColor: gridBgColor, borderColor: theme.accentColor }}>
                     {board.map((cell, index) => (
-                        <button key={index} onClick={() => handleCellClick(index)} className="flex items-center justify-center rounded-md transition-colors hover:bg-white/10 active:bg-white/20 disabled:cursor-not-allowed" style={{ backgroundColor: cellBgColor }} disabled={!isPlayerTurn || status !== 'playing' || !!cell} aria-label={`Board square ${index + 1}`}>
+                        <button key={index} onClick={() => handleCellClick(index)} className="flex items-center justify-center rounded-lg transition-all hover:bg-white/5 active:bg-white/10 disabled:cursor-not-allowed relative overflow-hidden" style={{ backgroundColor: cellBgColor }} disabled={!isPlayerTurn || status !== 'playing' || !!cell} aria-label={`Board square ${index + 1}`}>
                             {cell === 'X' && <IconX color={playerXColor} />}
                             {cell === 'O' && <IconO color={playerOColor} />}
                         </button>
                     ))}
                 </div>
                 {status !== 'playing' && (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/80 backdrop-blur-sm z-20 rounded-lg">
+                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/80 backdrop-blur-sm z-20 rounded-xl p-4 text-center">
                         {status === 'idle' ? (
                             <>
                             <h2 className="text-4xl font-black italic mb-2 text-white">READY?</h2>
-                            <button onClick={startGame} className="px-8 py-3 mt-4 font-bold rounded-full hover:scale-105 transition shadow-lg" style={{ backgroundColor: theme.accentColor, color: theme.background }}>START GAME</button>
+                            <p className="text-sm opacity-70 mb-6">Can you beat the AI?</p>
+                            <button onClick={startGame} className="px-8 py-3 font-bold rounded-full hover:scale-105 transition shadow-lg" style={{ backgroundColor: theme.accentColor, color: theme.background }}>START GAME</button>
                             </>
                         ) : (
                             <>
-                            <h2 className="text-5xl font-black italic mb-4" style={{color: status === 'win' ? theme.accentColor : '#ef4444' }}>{getStatusMessage()}</h2>
+                            <h2 className="text-5xl font-black italic mb-4" style={{color: status === 'win' ? theme.accentColor : status === 'lose' ? '#ef4444' : theme.textColor }}>{getStatusMessage()}</h2>
                             <button onClick={startGame} className="px-6 py-3 font-bold rounded-full hover:scale-105 transition shadow-lg flex items-center gap-2" style={{ backgroundColor: theme.textColor, color: theme.background }}><RestartIcon /> PLAY AGAIN</button>
                             </>
                         )}
@@ -376,11 +398,12 @@ export const TicTacToe: React.FC<TicTacToeProps> = ({ onBack }) => {
             </div>
         </div>
        
-        {/* Right Panel */}
-        <div className="w-full landscape:basis-1/4 hidden landscape:flex flex-col items-center justify-center p-4">
+        {/* LANDSCAPE RIGHT COLUMN (Hidden in Portrait) */}
+        <div className="hidden landscape:flex w-full basis-1/4 flex-col items-center justify-center p-4 gap-4 z-10">
              <div className="w-full max-w-[240px] p-4 rounded-xl bg-black/20 border border-white/10">
                 <h3 className="text-xs font-bold tracking-wider mb-2 opacity-60">HOW TO PLAY</h3>
-                <p className="text-xs opacity-80">Be the first player to get three marks (X) in a row - horizontally, vertically, or diagonally.</p>
+                <p className="text-xs opacity-80 mb-2">Be the first player to get three marks (X) in a row - horizontally, vertically, or diagonally.</p>
+                <p className="text-xs opacity-80">You are X. The AI is O.</p>
              </div>
         </div>
 

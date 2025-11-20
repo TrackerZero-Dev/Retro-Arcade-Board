@@ -1,5 +1,4 @@
 
-
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useInterval } from '../hooks/useInterval';
 import { audioService } from '../services/audioService';
@@ -321,59 +320,85 @@ export const Snake: React.FC<SnakeProps> = ({ onBack }) => {
 
   return (
     <div 
-        className="h-[100dvh] w-full flex flex-col landscape:flex-row items-stretch justify-center transition-colors duration-500 overflow-hidden touch-none select-none"
+        className="h-[100dvh] w-full flex flex-col landscape:flex-row items-stretch justify-center transition-colors duration-500 overflow-hidden touch-none select-none p-2 md:p-4"
         style={{ backgroundColor: theme.background, color: theme.textColor }}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
     >
-       {/* Left Panel */}
-       <div className="w-full landscape:basis-1/5 p-4 flex flex-col gap-4 z-10 landscape:border-r border-white/10 landscape:bg-black/10">
-           <div className="flex items-center gap-4 w-full">
-             <button onClick={onBack} className="p-2 rounded-lg transition-colors hover:bg-white/10" aria-label="Back to Menu">
-                 <HomeIcon />
-             </button>
-             <div className="flex-1">
-                 <h1 className="text-2xl md:text-3xl font-black italic text-transparent bg-clip-text bg-gradient-to-r from-current to-white leading-none" style={{ color: theme.accentColor }}>SNAKE</h1>
-                 <p className="text-xs font-mono opacity-50 tracking-widest uppercase">{theme.name}</p>
-             </div>
-             <div className="flex items-center gap-2">
-                 <button onClick={toggleTheme} className="p-2 rounded-lg hover:bg-white/10" aria-label="Toggle Theme" style={{color: theme.accentColor}}><ThemeIcon /></button>
-                 <button onClick={openTutorial} className="p-2 rounded-lg hover:bg-white/10" aria-label="How to Play"><QuestionMarkIcon /></button>
-                 <button onClick={openSettings} className="p-2 rounded-lg hover:bg-white/10" aria-label="Settings"><SettingsIcon /></button>
-             </div>
-           </div>
+       {/* LANDSCAPE LEFT COLUMN (Hidden in Portrait) */}
+       <div className="hidden landscape:flex w-full basis-1/4 flex-col items-center justify-center p-4 gap-6 z-10">
+           {/* Header */}
+           <div className="flex items-center justify-between w-full max-w-[240px]">
+                <button onClick={onBack} className="p-2 rounded-lg hover:bg-white/10 transition-colors border-2 border-transparent hover:border-white/10">
+                    <HomeIcon />
+                </button>
+                <h1 className="text-3xl md:text-4xl font-black italic text-transparent bg-clip-text bg-gradient-to-r from-current to-white leading-none" style={{ color: theme.accentColor }}>SNAKE</h1>
+            </div>
 
-           <div className="flex gap-4 w-full">
-              <div className="bg-black/20 p-3 rounded-xl border border-white/10 flex-1">
+            {/* Menu Icons */}
+            <div className="flex gap-2 w-full max-w-[240px] justify-center">
+                 <button onClick={openTutorial} className="p-2 rounded-lg hover:bg-white/10 transition-colors"><QuestionMarkIcon/></button>
+                 <button onClick={toggleTheme} className="p-2 rounded-lg hover:bg-white/10 transition-colors" style={{color: theme.accentColor}}><ThemeIcon/></button>
+                 <button onClick={openSettings} className="p-2 rounded-lg hover:bg-white/10 transition-colors"><SettingsIcon/></button>
+            </div>
+
+            {/* Stats */}
+            <div className="w-full max-w-[240px] flex flex-col gap-3">
+              <div className="bg-black/20 p-4 rounded-xl border border-white/10 flex-1 backdrop-blur-sm">
                   <p className="text-[10px] font-bold opacity-50 mb-1">SCORE</p>
                   <p className="text-2xl font-mono" style={{color: theme.accentColor}}>{score}</p>
               </div>
-              <div className="bg-black/20 p-3 rounded-xl border border-white/10 flex-1">
-                  <p className="text-[10px] font-bold opacity-50 mb-1">HIGH SCORE ({difficulty})</p>
+              <div className="bg-black/20 p-4 rounded-xl border border-white/10 flex-1 backdrop-blur-sm">
+                  <p className="text-[10px] font-bold opacity-50 mb-1">HIGH SCORE</p>
                   <p className="text-2xl font-mono">{highScoreForDifficulty}</p>
               </div>
-           </div>
-           
-           <div className="hidden landscape:flex mt-auto gap-2 w-full">
+            </div>
+
+            <div className="flex gap-2 w-full max-w-[240px]">
                <button onClick={() => setStatus(s => s === 'paused' ? 'playing' : 'paused')} disabled={status === 'idle' || status === 'gameover'} className="flex-1 p-3 rounded-xl bg-black/20 hover:bg-white/10 border border-white/10 disabled:opacity-50 flex items-center justify-center" aria-label={status === 'paused' ? 'Play' : 'Pause'}>
                   {status === 'paused' ? <PlayIcon /> : <PauseIcon />}
                </button>
-               <button onClick={initGame} className="p-3 rounded-xl bg-black/20 hover:bg-red-500/20 border border-white/10 text-red-500 flex items-center justify-center" aria-label="Restart">
+               <button onClick={initGame} className="flex-1 p-3 rounded-xl bg-black/20 hover:bg-red-500/20 border border-white/10 text-red-500 flex items-center justify-center" aria-label="Restart">
                   <RestartIcon />
                </button>
            </div>
        </div>
 
-       {/* Center Panel */}
-       <div className="flex-1 landscape:basis-3/5 flex items-center justify-center p-4 w-full h-full relative min-h-0 min-w-0">
+       {/* PORTRAIT HEADER (Hidden in Landscape) */}
+       <div className="landscape:hidden w-full shrink-0 px-2 pb-2 flex flex-col gap-2">
+           <div className="flex items-center justify-between">
+               <div className="flex items-center gap-2">
+                    <button onClick={onBack} className="p-2 rounded-lg bg-black/20"><HomeIcon /></button>
+                    <h1 className="text-3xl font-black italic" style={{ color: theme.accentColor }}>SNAKE</h1>
+               </div>
+               <div className="flex items-center gap-2">
+                    <button onClick={toggleTheme} className="p-2 rounded-lg bg-black/20" style={{color: theme.accentColor}}><ThemeIcon/></button>
+                    <button onClick={openSettings} className="p-2 rounded-lg bg-black/20"><SettingsIcon/></button>
+               </div>
+           </div>
+           <div className="flex gap-2 w-full">
+                <div className="flex-1 bg-black/20 p-2 rounded border border-white/10 flex justify-between items-center">
+                  <span className="text-[10px] font-bold opacity-50">SCORE</span>
+                  <span className="text-xl font-mono" style={{color: theme.accentColor}}>{score}</span>
+                </div>
+                <div className="flex-1 bg-black/20 p-2 rounded border border-white/10 flex justify-between items-center">
+                  <span className="text-[10px] font-bold opacity-50">BEST</span>
+                  <span className="text-xl font-mono">{highScoreForDifficulty}</span>
+                </div>
+           </div>
+       </div>
+
+       {/* CENTER COLUMN (Board) */}
+       <div className="flex-grow landscape:flex-grow-0 landscape:basis-1/2 w-full flex items-center justify-center min-h-0 p-2">
            <div 
-              className="relative shadow-2xl rounded-lg border-2 overflow-hidden transition-colors duration-300 h-full max-w-full aspect-square"
+              className="relative shadow-2xl rounded-lg border-2 overflow-hidden transition-colors duration-300 max-w-full h-full aspect-square"
               style={{
                   display: 'grid',
                   gridTemplateColumns: `repeat(${GRID_SIZE}, 1fr)`,
                   gridTemplateRows: `repeat(${GRID_SIZE}, 1fr)`,
                   backgroundColor: theme.boardBackground,
-                  borderColor: theme.gridLines
+                  borderColor: theme.gridLines,
+                  containerType: 'inline-size'
               }}
            >
               {Array.from({ length: GRID_SIZE * GRID_SIZE }).map((_, i) => {
@@ -416,18 +441,23 @@ export const Snake: React.FC<SnakeProps> = ({ onBack }) => {
            </div>
        </div>
 
-       {/* Right Panel */}
-       <div className="w-full landscape:basis-1/5 p-4 flex flex-col items-center justify-center gap-4">
-             <div className="portrait:hidden w-full max-w-[240px] p-4 rounded-xl bg-black/20 border border-white/10">
+       {/* LANDSCAPE RIGHT COLUMN (Hidden in Portrait) */}
+       <div className="hidden landscape:flex w-full basis-1/4 flex-col items-center justify-center p-4 gap-4 z-10">
+             <div className="w-full max-w-[240px] p-4 rounded-xl bg-black/20 border border-white/10">
                  <h3 className="text-xs font-bold tracking-wider mb-2 opacity-60">CONTROLS</h3>
                  <ul className="text-xs space-y-2 opacity-80 font-mono">
                      <li className="flex justify-between"><span>Move</span> <span>Arrow Keys</span></li>
                      <li className="flex justify-between"><span>Pause</span> <span>P / Esc</span></li>
                  </ul>
              </div>
-             <div className="mt-auto landscape:mt-0">
-               <DPad onDirChange={handleDirChange} />
+             <div className="mt-auto w-full max-w-[240px] flex justify-center">
+                <DPad onDirChange={handleDirChange} />
              </div>
+       </div>
+       
+       {/* PORTRAIT FOOTER */}
+       <div className="landscape:hidden w-full shrink-0 px-4 pb-4 flex justify-center">
+           <DPad onDirChange={handleDirChange} />
        </div>
       
       <Modal isOpen={showTutorial} onClose={() => setShowTutorial(false)} title="HOW TO PLAY SNAKE" titleIcon={<QuestionMarkIcon size={24}/>} theme={theme}>

@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { audioService } from '../services/audioService';
@@ -552,19 +553,20 @@ export const Pong: React.FC<PongProps> = ({ onBack }) => {
     <div className="h-[100dvh] w-full flex flex-col landscape:flex-row items-stretch justify-center transition-colors duration-500 overflow-hidden touch-none select-none p-2 md:p-4"
          style={{ backgroundColor: theme.background, color: theme.textColor }}>
       
-      <div className="w-full landscape:basis-1/4 flex flex-col p-2 gap-4 items-center justify-center">
-        <div className="w-full max-w-lg flex justify-between items-center z-20 shrink-0">
-          <button onClick={onBack} aria-label="Back" className="p-2 rounded-lg hover:bg-white/10"><HomeIcon /></button>
-          <h1 className="text-2xl landscape:text-3xl font-black italic" style={{color: theme.accentColor}}>PONG</h1>
-          <div className="flex gap-2">
+      {/* LANDSCAPE LEFT COLUMN (Hidden in Portrait) */}
+      <div className="hidden landscape:flex w-full basis-1/4 flex-col items-center justify-center p-4 gap-6 z-10">
+        <div className="flex items-center justify-between w-full max-w-[240px]">
+            <button onClick={onBack} className="p-2 rounded-lg hover:bg-white/10 border-2 border-transparent hover:border-white/10" aria-label="Back"><HomeIcon /></button>
+            <h1 className="text-3xl font-black italic" style={{color: theme.accentColor}}>PONG</h1>
+        </div>
+        <div className="flex gap-2 w-full max-w-[240px] justify-center">
                <button onClick={() => { if (gameState === 'playing') setGameState('paused'); setShowTutorial(true); }} className="p-2 rounded-lg hover:bg-white/10"><QuestionMarkIcon /></button>
                <button onClick={() => setCurrentThemeIndex(i => (i + 1) % THEMES.length)} className="p-2 rounded-lg hover:bg-white/10" style={{color: theme.accentColor}}><ThemeIcon /></button>
                <button onClick={() => { if (gameState === 'playing') setGameState('paused'); setShowSettings(true); }} className="p-2 rounded-lg hover:bg-white/10"><SettingsIcon /></button>
-          </div>
         </div>
-        <div className="w-full max-w-[240px] text-center">
+        <div className="w-full max-w-[240px] text-center bg-black/20 p-4 rounded-xl border border-white/10">
             <p className="text-sm font-bold opacity-80 mb-2">SCORE</p>
-            <div className="flex items-center justify-center gap-4 text-5xl font-mono p-4 rounded-lg bg-black/20 border border-white/10">
+            <div className="flex items-center justify-center gap-4 text-5xl font-mono">
                 <span style={{color: theme.pieces.J}}>{score.ai}</span>
                 <span className="opacity-50 text-3xl">-</span>
                 <span style={{color: theme.accentColor}}>{score.player}</span>
@@ -573,7 +575,28 @@ export const Pong: React.FC<PongProps> = ({ onBack }) => {
         </div>
       </div>
 
-      <div className="flex-1 landscape:basis-2/4 min-h-0 min-w-0 flex items-center justify-center p-2">
+      {/* PORTRAIT HEADER (Hidden in Landscape) */}
+      <div className="landscape:hidden w-full shrink-0 flex flex-col gap-2 px-2 pb-2">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+                <button onClick={onBack} aria-label="Back" className="p-2 rounded-lg bg-black/20"><HomeIcon /></button>
+                <h1 className="text-2xl font-black italic" style={{color: theme.accentColor}}>PONG</h1>
+            </div>
+            <div className="flex gap-2">
+               <button onClick={() => { if (gameState === 'playing') setGameState('paused'); setShowTutorial(true); }} className="p-2 rounded-lg bg-black/20"><QuestionMarkIcon /></button>
+               <button onClick={() => setCurrentThemeIndex(i => (i + 1) % THEMES.length)} className="p-2 rounded-lg bg-black/20" style={{color: theme.accentColor}}><ThemeIcon /></button>
+               <button onClick={() => { if (gameState === 'playing') setGameState('paused'); setShowSettings(true); }} className="p-2 rounded-lg bg-black/20"><SettingsIcon /></button>
+            </div>
+          </div>
+          <div className="flex items-center justify-center gap-4 text-3xl font-mono p-2 rounded-lg bg-black/20 border border-white/10">
+                <span style={{color: theme.pieces.J}}>{score.ai}</span>
+                <span className="opacity-50 text-xl">-</span>
+                <span style={{color: theme.accentColor}}>{score.player}</span>
+          </div>
+      </div>
+
+      {/* CENTER COLUMN (Board) */}
+      <div className="flex-grow landscape:flex-grow-0 landscape:basis-1/2 w-full flex items-center justify-center min-h-0 p-2">
         <div 
           ref={containerRef}
           className="relative w-full max-h-full aspect-[3/4] rounded-xl border-2 overflow-hidden shadow-2xl cursor-none"
@@ -600,7 +623,8 @@ export const Pong: React.FC<PongProps> = ({ onBack }) => {
         </div>
       </div>
       
-      <div className="w-full landscape:basis-1/4 hidden landscape:flex flex-col items-center justify-center p-2">
+      {/* LANDSCAPE RIGHT COLUMN (Hidden in Portrait) */}
+      <div className="hidden landscape:flex w-full basis-1/4 flex-col items-center justify-center p-4 gap-4 z-10">
         <div className="w-full max-w-[240px] p-4 rounded-xl bg-black/20 border border-white/10">
             <h3 className="text-xs font-bold tracking-wider mb-2 opacity-60">CONTROLS</h3>
             <ul className="text-xs space-y-2 opacity-80 font-mono">
