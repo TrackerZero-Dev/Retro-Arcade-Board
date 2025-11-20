@@ -311,92 +311,23 @@ export const TicTacToe: React.FC<TicTacToeProps> = ({ onBack }) => {
 
   return (
     <div 
-        className="h-[100dvh] w-full flex flex-col items-center justify-center transition-colors duration-500 overflow-hidden touch-none select-none p-4"
+        className="h-[100dvh] w-full flex flex-col landscape:flex-row items-stretch justify-center transition-colors duration-500 overflow-hidden touch-none select-none p-4"
         style={{ backgroundColor: theme.background, color: theme.textColor }}
     >
-       {/* Header */}
-       <div className="w-full max-w-md md:max-w-4xl flex justify-between items-center mb-4">
-           <button onClick={onBack} className="p-2 rounded-lg hover:bg-white/10" aria-label="Back to menu"><HomeIcon /></button>
-           <h1 className="text-4xl font-black italic" style={{ color: theme.accentColor }}>TIC TAC TOE</h1>
-           <div className="flex gap-2">
-             <button onClick={() => setShowTutorial(true)} className="p-2 rounded-lg hover:bg-white/10" aria-label="How to Play">
-                <QuestionMarkIcon />
-             </button>
-             <button onClick={() => setCurrentThemeIndex(i => (i + 1) % THEMES.length)} className="p-2 rounded-lg hover:bg-white/10" style={{color: theme.accentColor}} aria-label="Change theme"><ThemeIcon /></button>
-             <button onClick={() => setShowSettings(true)} className="p-2 rounded-lg hover:bg-white/10" aria-label="Settings"><SettingsIcon /></button>
-           </div>
-       </div>
-
-       {/* Game Content */}
-       <div className="w-full max-w-4xl flex flex-col md:flex-row landscape:flex-row items-center justify-center gap-4 md:gap-8 flex-1">
-            {/* Game Board Container */}
-            <div className="w-full max-w-md flex flex-col items-center justify-center relative">
-                <div className="h-12 flex items-center justify-center mb-2">
-                <p className="font-bold text-lg tracking-wider transition-opacity duration-300">{getStatusMessage()}</p>
+        {/* Left Panel */}
+        <div className="w-full landscape:basis-1/4 flex flex-col p-4 items-center justify-center gap-4">
+            <div className="w-full max-w-md flex justify-between items-center">
+                <button onClick={onBack} className="p-2 rounded-lg hover:bg-white/10" aria-label="Back to menu"><HomeIcon /></button>
+                <h1 className="text-2xl landscape:text-3xl font-black italic" style={{ color: theme.accentColor }}>TIC TAC TOE</h1>
+                <div className="flex gap-2">
+                    <button onClick={() => setShowTutorial(true)} className="p-2 rounded-lg hover:bg-white/10" aria-label="How to Play"><QuestionMarkIcon /></button>
+                    <button onClick={() => setCurrentThemeIndex(i => (i + 1) % THEMES.length)} className="p-2 rounded-lg hover:bg-white/10" style={{color: theme.accentColor}} aria-label="Change theme"><ThemeIcon /></button>
+                    <button onClick={() => setShowSettings(true)} className="p-2 rounded-lg hover:bg-white/10" aria-label="Settings"><SettingsIcon /></button>
                 </div>
-                {/* Grid */}
-                <div 
-                    className="grid grid-cols-3 grid-rows-3 gap-2 w-full aspect-square shadow-2xl rounded-lg p-2"
-                    style={{ backgroundColor: gridBgColor, borderColor: theme.accentColor }}
-                >
-                    {board.map((cell, index) => (
-                        <button 
-                        key={index}
-                        onClick={() => handleCellClick(index)}
-                        className="flex items-center justify-center rounded-md transition-colors hover:bg-white/10 active:bg-white/20 disabled:cursor-not-allowed"
-                        style={{ backgroundColor: cellBgColor }}
-                        disabled={!isPlayerTurn || status !== 'playing' || !!cell}
-                        aria-label={`Board square ${index + 1}`}
-                        >
-                        {cell === 'X' && <IconX color={playerXColor} />}
-                        {cell === 'O' && <IconO color={playerOColor} />}
-                        </button>
-                    ))}
-                </div>
-
-                {/* Overlays */}
-                {status !== 'playing' && (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/80 backdrop-blur-sm z-20 rounded-lg">
-                        {status === 'idle' ? (
-                            <>
-                            <h2 className="text-5xl font-black italic mb-2 text-white">READY?</h2>
-                            <button 
-                                onClick={startGame}
-                                className="px-8 py-3 mt-4 font-bold rounded-full hover:scale-105 transition shadow-lg"
-                                style={{ backgroundColor: theme.accentColor, color: theme.background }}
-                            >
-                                START GAME
-                            </button>
-                            <div className="mt-6 flex items-center justify-center gap-4">
-                                <button 
-                                onClick={() => setShowTutorial(true)} 
-                                className="flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-full hover:bg-white/10 transition-colors border border-white/20"
-                                style={{ color: theme.textColor }}
-                                >
-                                <QuestionMarkIcon size={16} /> HOW TO PLAY
-                                </button>
-                            </div>
-                            </>
-                        ) : (
-                            <>
-                            <h2 className="text-5xl font-black italic mb-4" style={{color: status === 'win' ? theme.accentColor : '#ef4444' }}>{getStatusMessage()}</h2>
-                            <button 
-                                onClick={startGame}
-                                className="px-6 py-3 font-bold rounded-full hover:scale-105 transition shadow-lg flex items-center gap-2"
-                                style={{ backgroundColor: theme.textColor, color: theme.background }}
-                            >
-                                <RestartIcon /> PLAY AGAIN
-                            </button>
-                            </>
-                        )}
-                    </div>
-                )}
             </div>
-
-            {/* Stats Panel (Desktop/Landscape) */}
-            <div className="w-full max-w-sm md:w-64 landscape:w-64 text-center mt-6 md:mt-0">
+            <div className="w-full max-w-sm text-center mt-6">
                 <p className="text-xs font-bold opacity-50 mb-2">STATS FOR {difficulty.toUpperCase()}</p>
-                <div className="flex md:flex-col landscape:flex-col gap-4 justify-center text-center p-4 rounded-lg bg-black/20 border border-white/10">
+                <div className="flex landscape:flex-col gap-4 justify-center text-center p-4 rounded-lg bg-black/20 border border-white/10">
                     <div className="flex-1">
                         <p className="text-xs font-bold opacity-50">WINS</p>
                         <p className="text-3xl font-mono" style={{color: theme.accentColor}}>{statsForDifficulty.player}</p>
@@ -412,123 +343,97 @@ export const TicTacToe: React.FC<TicTacToeProps> = ({ onBack }) => {
                 </div>
             </div>
         </div>
+
+        {/* Center Panel */}
+        <div className="flex-1 w-full landscape:basis-2/4 flex flex-col items-center justify-center relative p-4 min-h-0 min-w-0">
+            <div className="w-full max-w-md flex flex-col items-center justify-center relative">
+                <div className="h-12 flex items-center justify-center mb-2">
+                    <p className="font-bold text-lg tracking-wider transition-opacity duration-300">{getStatusMessage()}</p>
+                </div>
+                <div className="grid grid-cols-3 grid-rows-3 gap-2 w-full aspect-square shadow-2xl rounded-lg p-2" style={{ backgroundColor: gridBgColor, borderColor: theme.accentColor }}>
+                    {board.map((cell, index) => (
+                        <button key={index} onClick={() => handleCellClick(index)} className="flex items-center justify-center rounded-md transition-colors hover:bg-white/10 active:bg-white/20 disabled:cursor-not-allowed" style={{ backgroundColor: cellBgColor }} disabled={!isPlayerTurn || status !== 'playing' || !!cell} aria-label={`Board square ${index + 1}`}>
+                            {cell === 'X' && <IconX color={playerXColor} />}
+                            {cell === 'O' && <IconO color={playerOColor} />}
+                        </button>
+                    ))}
+                </div>
+                {status !== 'playing' && (
+                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/80 backdrop-blur-sm z-20 rounded-lg">
+                        {status === 'idle' ? (
+                            <>
+                            <h2 className="text-4xl font-black italic mb-2 text-white">READY?</h2>
+                            <button onClick={startGame} className="px-8 py-3 mt-4 font-bold rounded-full hover:scale-105 transition shadow-lg" style={{ backgroundColor: theme.accentColor, color: theme.background }}>START GAME</button>
+                            </>
+                        ) : (
+                            <>
+                            <h2 className="text-5xl font-black italic mb-4" style={{color: status === 'win' ? theme.accentColor : '#ef4444' }}>{getStatusMessage()}</h2>
+                            <button onClick={startGame} className="px-6 py-3 font-bold rounded-full hover:scale-105 transition shadow-lg flex items-center gap-2" style={{ backgroundColor: theme.textColor, color: theme.background }}><RestartIcon /> PLAY AGAIN</button>
+                            </>
+                        )}
+                    </div>
+                )}
+            </div>
+        </div>
        
-      <Modal
-        isOpen={showTutorial}
-        onClose={() => setShowTutorial(false)}
-        title="HOW TO PLAY"
-        titleIcon={<QuestionMarkIcon size={24} />}
-        theme={theme}
-      >
+        {/* Right Panel */}
+        <div className="w-full landscape:basis-1/4 hidden landscape:flex flex-col items-center justify-center p-4">
+             <div className="w-full max-w-[240px] p-4 rounded-xl bg-black/20 border border-white/10">
+                <h3 className="text-xs font-bold tracking-wider mb-2 opacity-60">HOW TO PLAY</h3>
+                <p className="text-xs opacity-80">Be the first player to get three marks (X) in a row - horizontally, vertically, or diagonally.</p>
+             </div>
+        </div>
+
+      <Modal isOpen={showTutorial} onClose={() => setShowTutorial(false)} title="HOW TO PLAY" titleIcon={<QuestionMarkIcon size={24} />} theme={theme}>
         <div className="space-y-4 text-sm" style={{ color: theme.textColor }}>
             <div>
                 <h3 className="font-bold text-lg mb-1" style={{color: theme.accentColor}}>Objective</h3>
                 <p className="opacity-80">Be the first player to get three of your marks in a row—horizontally, vertically, or diagonally.</p>
             </div>
-            
             <div>
                 <h3 className="font-bold text-lg mb-2" style={{color: theme.accentColor}}>How to Play</h3>
                   <p className="opacity-80">You play as 'X'. On your turn, simply tap or click on any empty square on the grid to place your mark. Then, it's the AI's turn to place an 'O'.</p>
             </div>
-
             <div>
                 <h3 className="font-bold text-lg mb-1" style={{color: theme.accentColor}}>Difficulty</h3>
                 <p className="opacity-80">You can change the AI's skill level in the <span className="font-bold">Settings</span> menu. Good luck beating the 'Impossible' mode!</p>
             </div>
         </div>
-        <button
-            onClick={() => setShowTutorial(false)}
-            className="w-full mt-6 py-3 rounded-lg font-bold uppercase tracking-wider transition-transform active:scale-95"
-            style={{ backgroundColor: theme.accentColor, color: theme.background }}
-        >
-            I'M READY!
-        </button>
+        <button onClick={() => setShowTutorial(false)} className="w-full mt-6 py-3 rounded-lg font-bold uppercase tracking-wider transition-transform active:scale-95" style={{ backgroundColor: theme.accentColor, color: theme.background }}>I'M READY!</button>
       </Modal>
 
-      <Modal
-        isOpen={showSettings}
-        onClose={() => setShowSettings(false)}
-        title="SETTINGS"
-        titleIcon={<SettingsIcon />}
-        theme={theme}
-      >
+      <Modal isOpen={showSettings} onClose={() => setShowSettings(false)} title="SETTINGS" titleIcon={<SettingsIcon />} theme={theme}>
         <div className="space-y-6">
-            {/* Difficulty */}
             <div>
                 <label className="block text-xs font-bold uppercase tracking-widest mb-2 opacity-70" style={{color: theme.textColor}}>Difficulty</label>
                 <div className="flex gap-2 bg-black/20 p-1 rounded-lg">
                     {(['Easy', 'Medium', 'Hard', 'Impossible'] as TicTacToeDifficulty[]).map(d => (
-                        <button 
-                            key={d}
-                            onClick={() => { setDifficulty(d); startGame(); }}
-                            className={`flex-1 py-2 rounded-md text-xs font-bold transition-colors ${difficulty === d ? 'bg-white/10 shadow' : 'opacity-50'}`}
-                            style={{ color: difficulty === d ? theme.accentColor : theme.textColor }}
-                        >
-                            {d}
-                        </button>
+                        <button key={d} onClick={() => { setDifficulty(d); startGame(); }} className={`flex-1 py-2 rounded-md text-xs font-bold transition-colors ${difficulty === d ? 'bg-white/10 shadow' : 'opacity-50'}`} style={{ color: difficulty === d ? theme.accentColor : theme.textColor }}>{d}</button>
                     ))}
                 </div>
                 <p className="text-[10px] mt-1 opacity-50 text-center" style={{color: theme.textColor}}>Changing difficulty restarts game</p>
             </div>
-
-            {/* Audio Settings */}
             <div>
               <label className="block text-xs font-bold uppercase tracking-widest mb-2 opacity-70" style={{color: theme.textColor}}>Audio</label>
               <div className="space-y-3">
                     <div>
-                      <div className="flex justify-between text-xs mb-1" style={{color: theme.textColor}}>
-                          <span>Music</span>
-                          <span>{musicVolume}%</span>
-                      </div>
-                      <input 
-                          type="range" min="0" max="100" 
-                          value={musicVolume} 
-                          onChange={(e) => setMusicVolume(Number(e.target.value))}
-                          className="w-full h-2 bg-black/30 rounded-lg appearance-none cursor-pointer"
-                          style={{ accentColor: theme.accentColor }}
-                      />
+                      <div className="flex justify-between text-xs mb-1" style={{color: theme.textColor}}><span>Music</span><span>{musicVolume}%</span></div>
+                      <input type="range" min="0" max="100" value={musicVolume} onChange={(e) => setMusicVolume(Number(e.target.value))} className="w-full h-2 bg-black/30 rounded-lg appearance-none cursor-pointer" style={{ accentColor: theme.accentColor }}/>
                     </div>
                     <div>
-                      <div className="flex justify-between text-xs mb-1" style={{color: theme.textColor}}>
-                          <span>SFX</span>
-                          <span>{sfxVolume}%</span>
-                      </div>
-                      <input 
-                          type="range" min="0" max="100" 
-                          value={sfxVolume} 
-                          onChange={(e) => setSfxVolume(Number(e.target.value))}
-                          className="w-full h-2 bg-black/30 rounded-lg appearance-none cursor-pointer"
-                          style={{ accentColor: theme.accentColor }}
-                      />
+                      <div className="flex justify-between text-xs mb-1" style={{color: theme.textColor}}><span>SFX</span><span>{sfxVolume}%</span></div>
+                      <input type="range" min="0" max="100" value={sfxVolume} onChange={(e) => setSfxVolume(Number(e.target.value))} className="w-full h-2 bg-black/30 rounded-lg appearance-none cursor-pointer" style={{ accentColor: theme.accentColor }}/>
                     </div>
               </div>
             </div>
-
-            {/* Theme */}
             <div>
                 <label className="block text-xs font-bold uppercase tracking-widest mb-2 opacity-70" style={{color: theme.textColor}}>Theme</label>
                 <div className="grid grid-cols-2 gap-2">
-                    {THEMES.map((t, i) => (
-                        <button
-                            key={t.name}
-                            onClick={() => setCurrentThemeIndex(i)}
-                            className={`p-2 text-xs rounded border transition-all ${currentThemeIndex === i ? 'ring-2 ring-white' : 'opacity-50 hover:opacity-100'}`}
-                            style={{ backgroundColor: t.boardBackground, borderColor: t.gridLines, color: t.textColor }}
-                        >
-                            {t.name}
-                        </button>
-                    ))}
+                    {THEMES.map((t, i) => (<button key={t.name} onClick={() => setCurrentThemeIndex(i)} className={`p-2 text-xs rounded border transition-all ${currentThemeIndex === i ? 'ring-2 ring-white' : 'opacity-50 hover:opacity-100'}`} style={{ backgroundColor: t.boardBackground, borderColor: t.gridLines, color: t.textColor }}>{t.name}</button>))}
                 </div>
             </div>
         </div>
-
-        <button
-            onClick={() => setShowSettings(false)}
-            className="w-full mt-6 py-3 rounded-lg font-bold uppercase tracking-wider transition-transform active:scale-95"
-            style={{ backgroundColor: theme.accentColor, color: theme.background }}
-        >
-            CLOSE
-        </button>
+        <button onClick={() => setShowSettings(false)} className="w-full mt-6 py-3 rounded-lg font-bold uppercase tracking-wider transition-transform active:scale-95" style={{ backgroundColor: theme.accentColor, color: theme.background }}>CLOSE</button>
       </Modal>
     </div>
   );

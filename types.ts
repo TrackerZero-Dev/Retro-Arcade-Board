@@ -44,4 +44,4 @@ export interface Theme {
 
 export type Difficulty = 'Easy' | 'Medium' | 'Hard';
 
-export type SoundEvent = 'move' | 'rotate' | 'drop' | 'hardDrop' | 'clear' | 'gameOver' | 'levelUp' | 'eat' | 'place' | 'flap' | 'scorePoint';
+export type SoundEvent = 'move' | 'rotate' | 'drop' | 'hardDrop' | 'clear' | 'gameOver' | 'levelUp' | 'eat' | 'place' | 'flap' | 'scorePoint' | 'pongHit' | 'pongCriticalHit' | 'pongWall';

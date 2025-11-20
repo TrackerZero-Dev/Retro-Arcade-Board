@@ -341,24 +341,36 @@ export const FlappyFly: React.FC<FlappyFlyProps> = ({ onBack }) => {
 
 
   return (
-    <div className="h-[100dvh] w-full flex flex-col items-center justify-center transition-colors duration-500 overflow-hidden touch-none select-none p-2 md:p-4"
+    <div className="h-[100dvh] w-full flex flex-col landscape:flex-row items-stretch justify-center transition-colors duration-500 overflow-hidden touch-none select-none p-2 md:p-4"
          style={{ backgroundColor: theme.background, color: theme.textColor }}>
       
-      {/* Header UI */}
-      <div className="w-full max-w-lg flex justify-between items-center z-20 mb-2 shrink-0">
-        <button onClick={onBack} aria-label="Back to menu" className="p-2 rounded-lg hover:bg-white/10"><HomeIcon /></button>
-        <div className="flex gap-2">
-             <button onClick={() => { setGameState('paused'); setShowTutorial(true); }} aria-label="How to play" className="p-2 rounded-lg hover:bg-white/10"><QuestionMarkIcon /></button>
-             <button onClick={() => setCurrentThemeIndex(i => (i + 1) % THEMES.length)} aria-label="Change theme" className="p-2 rounded-lg hover:bg-white/10" style={{color: theme.accentColor}}><ThemeIcon /></button>
-             <button onClick={() => { setGameState('paused'); setShowSettings(true); }} aria-label="Settings" className="p-2 rounded-lg hover:bg-white/10"><SettingsIcon /></button>
+      {/* Left Panel */}
+      <div className="landscape:basis-1/4 w-full flex flex-col items-center justify-center p-2 gap-4">
+        <div className="w-full max-w-lg flex justify-between items-center z-20 shrink-0">
+            <button onClick={onBack} aria-label="Back to menu" className="p-2 rounded-lg hover:bg-white/10"><HomeIcon /></button>
+            <h1 className="text-2xl landscape:text-3xl font-black italic" style={{color: theme.accentColor}}>FLAPPY FLY</h1>
+            <div className="flex gap-2">
+                <button onClick={() => { setGameState('paused'); setShowTutorial(true); }} aria-label="How to play" className="p-2 rounded-lg hover:bg-white/10"><QuestionMarkIcon /></button>
+                <button onClick={() => setCurrentThemeIndex(i => (i + 1) % THEMES.length)} aria-label="Change theme" className="p-2 rounded-lg hover:bg-white/10" style={{color: theme.accentColor}}><ThemeIcon /></button>
+                <button onClick={() => { setGameState('paused'); setShowSettings(true); }} aria-label="Settings" className="p-2 rounded-lg hover:bg-white/10"><SettingsIcon /></button>
+            </div>
+        </div>
+        <div className="hidden landscape:flex flex-col gap-4 w-full max-w-[240px]">
+            <div className="bg-black/20 p-4 rounded-xl border-2 backdrop-blur-sm" style={{ borderColor: theme.accentColor }}>
+                <p className="text-xs font-bold tracking-wider mb-1 opacity-80">SCORE</p>
+                <p className="text-4xl font-retro leading-none">{score}</p>
+            </div>
+            <div className="bg-black/20 p-4 rounded-xl border-2 backdrop-blur-sm" style={{ borderColor: theme.textColor + '80' }}>
+                <p className="text-xs font-bold tracking-wider mb-1 opacity-80">BEST ({difficulty})</p>
+                <p className="text-4xl font-retro leading-none">{highScoreForDifficulty}</p>
+            </div>
         </div>
       </div>
-      
-      {/* Game Area Wrapper */}
-      <div ref={gameWrapperRef} className="w-full max-w-lg flex-1 flex items-center justify-center min-h-0">
+
+      {/* Center Panel (Game Area) */}
+      <div ref={gameWrapperRef} className="flex-1 landscape:basis-2/4 flex items-center justify-center min-h-0 min-w-0 w-full">
           <div style={{ transform: `scale(${scale})`, transformOrigin: 'center' }}>
               <div id="flappy-game-area" className="relative overflow-hidden shadow-2xl rounded-lg border-2" style={{ width: GAME_WIDTH, height: GAME_HEIGHT, borderColor: theme.accentColor, backgroundColor: theme.boardBackground }}>
-                  {/* In-Game Controls */}
                   <div className="absolute top-2 right-2 z-50 flex gap-2">
                       {(gameState === 'playing' || gameState === 'paused') && (
                         <>
@@ -372,96 +384,44 @@ export const FlappyFly: React.FC<FlappyFlyProps> = ({ onBack }) => {
                       )}
                   </div>
                   
-                  {/* Score Display */}
-                  {(gameState === 'playing' || gameState === 'paused') && (
-                    <div className="absolute top-0 left-1/2 -translate-x-1/2 flex items-center gap-8 z-30 px-6 py-2 bg-black/20 backdrop-blur-sm rounded-b-2xl border-b-2 border-x-2" style={{ borderColor: theme.accentColor + '80' }}>
-                        <div className="text-center">
-                            <p className="text-xs font-bold opacity-75 tracking-widest" style={{ color: theme.textColor }}>SCORE</p>
-                            <p className="text-4xl font-retro drop-shadow-lg" style={{ color: theme.textColor }}>{score}</p>
-                        </div>
-                        <div className="w-px h-10 bg-white/20"></div> {/* Divider */}
-                        <div className="text-center">
-                            <p className="text-xs font-bold opacity-75 tracking-widest" style={{ color: theme.textColor }}>BEST</p>
-                            <p className="text-4xl font-retro drop-shadow-lg" style={{ color: theme.textColor }}>{highScoreForDifficulty}</p>
-                        </div>
-                    </div>
-                  )}
+                  <div className="absolute top-0 left-1/2 -translate-x-1/2 flex items-center gap-8 z-30 px-6 py-2 bg-black/20 backdrop-blur-sm rounded-b-2xl border-b-2 border-x-2 landscape:hidden" style={{ borderColor: theme.accentColor + '80' }}>
+                      <div className="text-center"><p className="text-xs font-bold opacity-75 tracking-widest">SCORE</p><p className="text-4xl font-retro drop-shadow-lg">{score}</p></div>
+                      <div className="w-px h-10 bg-white/20"></div>
+                      <div className="text-center"><p className="text-xs font-bold opacity-75 tracking-widest">BEST</p><p className="text-4xl font-retro drop-shadow-lg">{highScoreForDifficulty}</p></div>
+                  </div>
                   
                   <Bird theme={theme} ref={birdRef} />
 
-                  {/* Pipes */}
                   {Array.from({ length: NUM_PIPE_PAIRS }).map((_, i) => (
                     <React.Fragment key={i}>
-                      {/* Top Pipe */}
-                      <div
-                        ref={el => pipeRefs.current[i * 2] = el}
-                        className="absolute z-10 flex flex-col"
-                        style={{
-                          top: 0,
-                          width: PIPE_WIDTH,
-                          willChange: 'transform, height'
-                        }}
-                      >
-                        <div className="w-full flex-1 relative" style={{ backgroundColor: theme.gridLines, borderLeft: `2px solid ${theme.boardBackground}`, borderRight: `2px solid ${theme.boardBackground}` }}>
-                           <div className="absolute inset-0" style={{ background: 'linear-gradient(90deg, rgba(0,0,0,0.2) 0%, transparent 40%, transparent 60%, rgba(0,0,0,0.2) 100%)' }} />
-                        </div>
+                      <div ref={el => pipeRefs.current[i * 2] = el} className="absolute z-10 flex flex-col" style={{ top: 0, width: PIPE_WIDTH, willChange: 'transform, height' }}>
+                        <div className="w-full flex-1 relative" style={{ backgroundColor: theme.gridLines, borderLeft: `2px solid ${theme.boardBackground}`, borderRight: `2px solid ${theme.boardBackground}` }}><div className="absolute inset-0" style={{ background: 'linear-gradient(90deg, rgba(0,0,0,0.2) 0%, transparent 40%, transparent 60%, rgba(0,0,0,0.2) 100%)' }} /></div>
                         <div className="w-[110%] h-8 self-center" style={{ backgroundColor: theme.gridLines, border: `2px solid ${theme.boardBackground}`, borderRadius: '6px 6px 0 0', boxShadow: 'inset 0 4px 6px rgba(0,0,0,0.4)' }} />
                       </div>
-                      {/* Bottom Pipe */}
-                      <div
-                        ref={el => pipeRefs.current[i * 2 + 1] = el}
-                        className="absolute z-10 flex flex-col"
-                        style={{
-                          width: PIPE_WIDTH,
-                          height: GAME_HEIGHT,
-                          willChange: 'transform, top'
-                        }}
-                      >
+                      <div ref={el => pipeRefs.current[i * 2 + 1] = el} className="absolute z-10 flex flex-col" style={{ width: PIPE_WIDTH, height: GAME_HEIGHT, willChange: 'transform, top' }}>
                         <div className="w-[110%] h-8 self-center" style={{ backgroundColor: theme.gridLines, border: `2px solid ${theme.boardBackground}`, borderRadius: '0 0 6px 6px', boxShadow: 'inset 0 -4px 6px rgba(0,0,0,0.4)' }} />
-                        <div className="w-full flex-1 relative" style={{ backgroundColor: theme.gridLines, borderLeft: `2px solid ${theme.boardBackground}`, borderRight: `2px solid ${theme.boardBackground}` }}>
-                           <div className="absolute inset-0" style={{ background: 'linear-gradient(90deg, rgba(0,0,0,0.2) 0%, transparent 40%, transparent 60%, rgba(0,0,0,0.2) 100%)' }} />
-                        </div>
+                        <div className="w-full flex-1 relative" style={{ backgroundColor: theme.gridLines, borderLeft: `2px solid ${theme.boardBackground}`, borderRight: `2px solid ${theme.boardBackground}` }}><div className="absolute inset-0" style={{ background: 'linear-gradient(90deg, rgba(0,0,0,0.2) 0%, transparent 40%, transparent 60%, rgba(0,0,0,0.2) 100%)' }} /></div>
                       </div>
                     </React.Fragment>
                   ))}
 
-                  {/* Overlays */}
-                  {gameState === 'idle' && (
-                      <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/70 z-40 p-4 text-center text-white">
-                          <h1 className="text-5xl font-black italic mb-2" style={{color: theme.name === 'Retro Handheld' ? theme.background : theme.accentColor}}>FLAPPY FLY</h1>
-                          <p className="text-lg font-mono mb-2">BEST: {highScoreForDifficulty}</p>
-                          <p className="text-xl font-mono animate-pulse mb-6">TAP OR PRESS SPACE TO START</p>
-                          <button onClick={(e) => { e.stopPropagation(); setShowTutorial(true); }} className="flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-full hover:bg-white/10 transition-colors border border-white/20"><QuestionMarkIcon size={16} /> HOW TO PLAY</button>
-                      </div>
-                  )}
-                  {gameState === 'gameover' && (
-                      <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/70 z-40 p-4 text-white">
-                          <h2 className="text-5xl font-black text-red-500 italic mb-2">GAME OVER</h2>
-                          <div className="text-center font-mono bg-black/30 p-4 rounded-lg mb-4">
-                              <p className="text-lg">SCORE: <span className="font-bold text-2xl" style={{color: theme.name === 'Retro Handheld' ? theme.background : theme.accentColor}}>{score}</span></p>
-                              <p className="text-lg">BEST: <span className="font-bold text-2xl">{highScoreForDifficulty}</span></p>
-                          </div>
-                          <p className="text-lg font-mono animate-pulse">TAP TO RESTART</p>
-                      </div>
-                  )}
-                  {isPaused && gameState === 'paused' && (
-                     <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/70 z-40 p-4 text-white" onClick={() => setGameState('playing')}>
-                        <h2 className="text-5xl font-black italic mb-4">PAUSED</h2>
-                        <button onClick={(e) => { e.stopPropagation(); setGameState('playing'); }} aria-label="Resume game" className="w-20 h-20 bg-white/80 rounded-full flex items-center justify-center text-black transition-transform hover:scale-110"><PlayIcon /></button>
-                     </div>
-                  )}
+                  {gameState === 'idle' && ( <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/70 z-40 p-4 text-center text-white"><p className="text-xl font-mono animate-pulse mb-6">TAP OR PRESS SPACE TO START</p></div> )}
+                  {gameState === 'gameover' && ( <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/70 z-40 p-4 text-white"><h2 className="text-5xl font-black text-red-500 italic mb-2">GAME OVER</h2><p className="text-lg font-mono animate-pulse">TAP TO RESTART</p></div> )}
+                  {isPaused && gameState === 'paused' && ( <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/70 z-40 p-4 text-white" onClick={() => setGameState('playing')}><h2 className="text-5xl font-black italic mb-4">PAUSED</h2><button onClick={(e) => { e.stopPropagation(); setGameState('playing'); }} aria-label="Resume game" className="w-20 h-20 bg-white/80 rounded-full flex items-center justify-center text-black transition-transform hover:scale-110"><PlayIcon /></button></div> )}
               </div>
           </div>
       </div>
 
+      {/* Right Panel */}
+      <div className="w-full landscape:basis-1/4 hidden landscape:flex flex-col items-center justify-center p-4">
+        <div className="w-full max-w-[240px] p-4 rounded-xl bg-black/20 border border-white/10 text-center">
+            <h3 className="text-xs font-bold tracking-wider mb-2 opacity-60">HOW TO PLAY</h3>
+            <p className="text-sm opacity-80">Tap anywhere or press <span className="font-mono p-1 rounded bg-black/50">SPACE</span> to flap.</p>
+        </div>
+      </div>
 
-      <Modal
-        isOpen={showTutorial}
-        onClose={() => setShowTutorial(false)}
-        title="HOW TO PLAY"
-        titleIcon={<QuestionMarkIcon size={24}/>}
-        theme={theme}
-      >
+
+      <Modal isOpen={showTutorial} onClose={() => setShowTutorial(false)} title="HOW TO PLAY" titleIcon={<QuestionMarkIcon size={24}/>} theme={theme}>
         <div className="space-y-4 text-sm" style={{ color: theme.textColor }}>
             <div>
                 <h3 className="font-bold text-lg mb-1" style={{color: theme.accentColor}}>Objective</h3>
@@ -471,13 +431,7 @@ export const FlappyFly: React.FC<FlappyFlyProps> = ({ onBack }) => {
         <button onClick={() => setShowTutorial(false)} className="w-full mt-6 py-3 rounded-lg font-bold" style={{ backgroundColor: theme.accentColor, color: theme.background }}>GOT IT!</button>
       </Modal>
 
-      <Modal
-        isOpen={showSettings}
-        onClose={() => setShowSettings(false)}
-        title="SETTINGS"
-        titleIcon={<SettingsIcon />}
-        theme={theme}
-      >
+      <Modal isOpen={showSettings} onClose={() => setShowSettings(false)} title="SETTINGS" titleIcon={<SettingsIcon />} theme={theme}>
         <div className="space-y-6">
             <div>
                 <label className="block text-xs font-bold uppercase tracking-widest mb-2 opacity-70" style={{color: theme.textColor}}>Difficulty</label>

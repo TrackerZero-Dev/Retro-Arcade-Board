@@ -1,9 +1,11 @@
+
 import React, { useState, lazy, Suspense, useCallback } from 'react';
 
 const Tetris = lazy(() => import('./games/Tetris').then(module => ({ default: module.Tetris })));
 const Snake = lazy(() => import('./games/Snake').then(module => ({ default: module.Snake })));
 const TicTacToe = lazy(() => import('./games/TicTacToe').then(module => ({ default: module.TicTacToe })));
 const FlappyFly = lazy(() => import('./games/FlappyFly').then(module => ({ default: module.FlappyFly })));
+const Pong = lazy(() => import('./games/Pong').then(module => ({ default: module.Pong })));
 
 
 interface GameCardProps {
@@ -183,6 +185,7 @@ const App: React.FC = () => {
         {activeGame === 'snake' && <Snake onBack={handleBack} />}
         {activeGame === 'tictactoe' && <TicTacToe onBack={handleBack} />}
         {activeGame === 'flappyfly' && <FlappyFly onBack={handleBack} />}
+        {activeGame === 'pong' && <Pong onBack={handleBack} />}
       </Suspense>
     );
   }
@@ -236,6 +239,15 @@ const App: React.FC = () => {
               onClick={() => setActiveGame('snake')}
             />
 
+            {/* Pong */}
+             <GameCard 
+              title="Retro Pong" 
+              description="Defend your goal. Vertical arcade action."
+              icon={<PongIcon />}
+              color="#eab308"
+              onClick={() => setActiveGame('pong')}
+            />
+
             {/* Tic Tac Toe */}
              <GameCard 
               title="Tic Tac Toe" 
@@ -260,15 +272,6 @@ const App: React.FC = () => {
               description="Defend earth from aliens."
               icon={<SpaceIcon />}
               color="#ef4444"
-              disabled
-            />
-
-             {/* Pong */}
-             <GameCard 
-              title="Retro Pong" 
-              description="Table tennis simulation."
-              icon={<PongIcon />}
-              color="#eab308"
               disabled
             />
 

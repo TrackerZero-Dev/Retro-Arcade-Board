@@ -302,6 +302,109 @@ class AudioService {
         osc.start(t);
         osc.stop(t + 0.2);
         break;
+      
+      case 'pongHit':
+        switch (this.currentTheme) {
+          case 'Cyberpunk':
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(800, t);
+            osc.frequency.exponentialRampToValueAtTime(400, t + 0.08);
+            gain.gain.setValueAtTime(0.1, t);
+            gain.gain.exponentialRampToValueAtTime(0.01, t + 0.08);
+            break;
+          case 'Retro Handheld':
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(440, t);
+            gain.gain.setValueAtTime(0.15, t);
+            gain.gain.exponentialRampToValueAtTime(0.01, t + 0.1);
+            break;
+          case 'Vaporwave':
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(523.25, t);
+            gain.gain.setValueAtTime(0.2, t);
+            gain.gain.linearRampToValueAtTime(0.1, t + 0.05);
+            gain.gain.exponentialRampToValueAtTime(0.01, t + 0.2);
+            break;
+          default: // Dark Mode
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(350, t);
+            gain.gain.setValueAtTime(0.1, t);
+            gain.gain.exponentialRampToValueAtTime(0.01, t + 0.15);
+            break;
+        }
+        osc.start(t);
+        osc.stop(t + 0.2);
+        break;
+
+      case 'pongCriticalHit':
+        switch (this.currentTheme) {
+          case 'Cyberpunk': {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(400, t);
+            osc.frequency.exponentialRampToValueAtTime(50, t + 0.2);
+            gain.gain.setValueAtTime(0.2, t);
+            gain.gain.exponentialRampToValueAtTime(0.01, t + 0.2);
+            
+            // Add noise burst
+            const noise = this.ctx.createBufferSource();
+            const bufferSize = this.ctx.sampleRate * 0.1;
+            const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+            noise.buffer = buffer;
+            const noiseGain = this.ctx.createGain();
+            noiseGain.gain.setValueAtTime(0.1, t);
+            noiseGain.gain.exponentialRampToValueAtTime(0.01, t + 0.1);
+            noise.connect(noiseGain);
+            noiseGain.connect(this.sfxGain!);
+            noise.start(t);
+            break;
+          }
+          case 'Retro Handheld':
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(220, t);
+            gain.gain.setValueAtTime(0.2, t);
+            gain.gain.exponentialRampToValueAtTime(0.01, t + 0.15);
+            break;
+          case 'Vaporwave': {
+            // Play a chord
+            const freqs = [523.25, 659.25, 783.99];
+            freqs.forEach((freq, i) => {
+              const o = this.ctx!.createOscillator();
+              o.type = 'triangle';
+              o.frequency.value = freq;
+              const g = this.ctx!.createGain();
+              g.gain.setValueAtTime(0, t);
+              g.gain.linearRampToValueAtTime(0.1, t + 0.05 + i*0.02);
+              g.gain.exponentialRampToValueAtTime(0.01, t + 0.3);
+              o.connect(g);
+              g.connect(this.sfxGain!);
+              o.start(t);
+              o.stop(t+0.3);
+            });
+            // no need for the default osc
+            osc.disconnect();
+            break;
+          }
+          default: // Dark Mode
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(150, t);
+            gain.gain.setValueAtTime(0.2, t);
+            gain.gain.exponentialRampToValueAtTime(0.01, t + 0.2);
+            break;
+        }
+        osc.start(t);
+        osc.stop(t + 0.2);
+        break;
+      
+      case 'pongWall':
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, t);
+        gain.gain.setValueAtTime(0.08, t);
+        gain.gain.exponentialRampToValueAtTime(0.01, t + 0.1);
+        osc.start(t);
+        osc.stop(t + 0.1);
+        break;
 
       case 'clear':
         const notes = [523.25, 659.25, 783.99, 1046.50]; 
