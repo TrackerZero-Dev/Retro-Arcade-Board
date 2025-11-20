@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useInterval } from '../hooks/useInterval';
 import { audioService } from '../services/audioService';
@@ -325,107 +326,107 @@ export const Snake: React.FC<SnakeProps> = ({ onBack }) => {
         onTouchEnd={handleTouchEnd}
     >
        {/* Left Panel */}
-       <div className="w-full landscape:basis-1/4 p-4 flex flex-col gap-4 z-10 landscape:border-r border-white/10 landscape:bg-black/10">
-          <div className="flex items-center gap-4 w-full">
-            <button onClick={onBack} className="p-2 rounded-lg transition-colors hover:bg-white/10" aria-label="Back to Menu">
-                <HomeIcon />
-            </button>
-            <div className="flex-1">
-                <h1 className="text-2xl md:text-3xl font-black italic text-transparent bg-clip-text bg-gradient-to-r from-current to-white leading-none" style={{ color: theme.accentColor }}>SNAKE</h1>
-                <p className="text-xs font-mono opacity-50 tracking-widest uppercase">{theme.name}</p>
-            </div>
-            <div className="flex items-center gap-2">
-                <button onClick={toggleTheme} className="p-2 rounded-lg hover:bg-white/10" aria-label="Toggle Theme" style={{color: theme.accentColor}}><ThemeIcon /></button>
-                <button onClick={openTutorial} className="p-2 rounded-lg hover:bg-white/10" aria-label="How to Play"><QuestionMarkIcon /></button>
-                <button onClick={openSettings} className="p-2 rounded-lg hover:bg-white/10" aria-label="Settings"><SettingsIcon /></button>
-            </div>
-          </div>
+       <div className="w-full landscape:basis-1/5 p-4 flex flex-col gap-4 z-10 landscape:border-r border-white/10 landscape:bg-black/10">
+           <div className="flex items-center gap-4 w-full">
+             <button onClick={onBack} className="p-2 rounded-lg transition-colors hover:bg-white/10" aria-label="Back to Menu">
+                 <HomeIcon />
+             </button>
+             <div className="flex-1">
+                 <h1 className="text-2xl md:text-3xl font-black italic text-transparent bg-clip-text bg-gradient-to-r from-current to-white leading-none" style={{ color: theme.accentColor }}>SNAKE</h1>
+                 <p className="text-xs font-mono opacity-50 tracking-widest uppercase">{theme.name}</p>
+             </div>
+             <div className="flex items-center gap-2">
+                 <button onClick={toggleTheme} className="p-2 rounded-lg hover:bg-white/10" aria-label="Toggle Theme" style={{color: theme.accentColor}}><ThemeIcon /></button>
+                 <button onClick={openTutorial} className="p-2 rounded-lg hover:bg-white/10" aria-label="How to Play"><QuestionMarkIcon /></button>
+                 <button onClick={openSettings} className="p-2 rounded-lg hover:bg-white/10" aria-label="Settings"><SettingsIcon /></button>
+             </div>
+           </div>
 
-          <div className="flex gap-4 w-full">
-             <div className="bg-black/20 p-3 rounded-xl border border-white/10 flex-1">
-                 <p className="text-[10px] font-bold opacity-50 mb-1">SCORE</p>
-                 <p className="text-2xl font-mono" style={{color: theme.accentColor}}>{score}</p>
-             </div>
-             <div className="bg-black/20 p-3 rounded-xl border border-white/10 flex-1">
-                 <p className="text-[10px] font-bold opacity-50 mb-1">HIGH SCORE ({difficulty})</p>
-                 <p className="text-2xl font-mono">{highScoreForDifficulty}</p>
-             </div>
-          </div>
-          
-          <div className="hidden landscape:flex mt-auto gap-2 w-full">
-              <button onClick={() => setStatus(s => s === 'paused' ? 'playing' : 'paused')} disabled={status === 'idle' || status === 'gameover'} className="flex-1 p-3 rounded-xl bg-black/20 hover:bg-white/10 border border-white/10 disabled:opacity-50 flex items-center justify-center" aria-label={status === 'paused' ? 'Play' : 'Pause'}>
-                 {status === 'paused' ? <PlayIcon /> : <PauseIcon />}
-              </button>
-              <button onClick={initGame} className="p-3 rounded-xl bg-black/20 hover:bg-red-500/20 border border-white/10 text-red-500 flex items-center justify-center" aria-label="Restart">
-                 <RestartIcon />
-              </button>
-          </div>
+           <div className="flex gap-4 w-full">
+              <div className="bg-black/20 p-3 rounded-xl border border-white/10 flex-1">
+                  <p className="text-[10px] font-bold opacity-50 mb-1">SCORE</p>
+                  <p className="text-2xl font-mono" style={{color: theme.accentColor}}>{score}</p>
+              </div>
+              <div className="bg-black/20 p-3 rounded-xl border border-white/10 flex-1">
+                  <p className="text-[10px] font-bold opacity-50 mb-1">HIGH SCORE ({difficulty})</p>
+                  <p className="text-2xl font-mono">{highScoreForDifficulty}</p>
+              </div>
+           </div>
+           
+           <div className="hidden landscape:flex mt-auto gap-2 w-full">
+               <button onClick={() => setStatus(s => s === 'paused' ? 'playing' : 'paused')} disabled={status === 'idle' || status === 'gameover'} className="flex-1 p-3 rounded-xl bg-black/20 hover:bg-white/10 border border-white/10 disabled:opacity-50 flex items-center justify-center" aria-label={status === 'paused' ? 'Play' : 'Pause'}>
+                  {status === 'paused' ? <PlayIcon /> : <PauseIcon />}
+               </button>
+               <button onClick={initGame} className="p-3 rounded-xl bg-black/20 hover:bg-red-500/20 border border-white/10 text-red-500 flex items-center justify-center" aria-label="Restart">
+                  <RestartIcon />
+               </button>
+           </div>
        </div>
 
        {/* Center Panel */}
-       <div className="flex-1 landscape:basis-2/4 flex flex-col items-center justify-center p-4 w-full h-full relative min-h-0 min-w-0">
-          <div 
-             className="relative shadow-2xl rounded-lg border-2 overflow-hidden transition-colors duration-300 w-full h-full max-w-full max-h-full aspect-square"
-             style={{
-                 display: 'grid',
-                 gridTemplateColumns: `repeat(${GRID_SIZE}, 1fr)`,
-                 gridTemplateRows: `repeat(${GRID_SIZE}, 1fr)`,
-                 backgroundColor: theme.boardBackground,
-                 borderColor: theme.gridLines
-             }}
-          >
-             {Array.from({ length: GRID_SIZE * GRID_SIZE }).map((_, i) => {
-                 const x = i % GRID_SIZE;
-                 const y = Math.floor(i / GRID_SIZE);
-                 const isSnakeHead = snake[0].x === x && snake[0].y === y;
-                 const isSnakeBody = snake.some((s, idx) => idx !== 0 && s.x === x && s.y === y);
-                 const isFood = food.x === x && food.y === y;
-                 return (
-                     <div key={i} className="w-full h-full relative border" style={{ borderColor: theme.gridLines }}>
-                         {isSnakeHead && <div className="absolute inset-[1px] rounded-sm z-10" style={{ backgroundColor: snakeColor, boxShadow: `0 0 15px ${snakeColor}` }} />}
-                         {isSnakeBody && <div className="absolute inset-[2px] rounded-sm opacity-80" style={{ backgroundColor: snakeColor }} />}
-                         {isFood && <div className="absolute inset-[2px] rounded-full animate-pulse z-10" style={{ backgroundColor: foodColor, boxShadow: `0 0 15px ${foodColor}` }} />}
-                     </div>
-                 )
-             })}
+       <div className="flex-1 landscape:basis-3/5 flex flex-col items-center justify-center p-4 w-full h-full relative min-h-0 min-w-0">
+           <div 
+              className="relative shadow-2xl rounded-lg border-2 overflow-hidden transition-colors duration-300 w-full h-full max-w-full max-h-full aspect-square"
+              style={{
+                  display: 'grid',
+                  gridTemplateColumns: `repeat(${GRID_SIZE}, 1fr)`,
+                  gridTemplateRows: `repeat(${GRID_SIZE}, 1fr)`,
+                  backgroundColor: theme.boardBackground,
+                  borderColor: theme.gridLines
+              }}
+           >
+              {Array.from({ length: GRID_SIZE * GRID_SIZE }).map((_, i) => {
+                  const x = i % GRID_SIZE;
+                  const y = Math.floor(i / GRID_SIZE);
+                  const isSnakeHead = snake[0].x === x && snake[0].y === y;
+                  const isSnakeBody = snake.some((s, idx) => idx !== 0 && s.x === x && s.y === y);
+                  const isFood = food.x === x && food.y === y;
+                  return (
+                      <div key={i} className="w-full h-full relative border" style={{ borderColor: theme.gridLines }}>
+                          {isSnakeHead && <div className="absolute inset-[1px] rounded-sm z-10" style={{ backgroundColor: snakeColor, boxShadow: `0 0 15px ${snakeColor}` }} />}
+                          {isSnakeBody && <div className="absolute inset-[2px] rounded-sm opacity-80" style={{ backgroundColor: snakeColor }} />}
+                          {isFood && <div className="absolute inset-[2px] rounded-full animate-pulse z-10" style={{ backgroundColor: foodColor, boxShadow: `0 0 15px ${foodColor}` }} />}
+                      </div>
+                  )
+              })}
 
-             {status === 'idle' && (
-                 <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/80 backdrop-blur-sm z-20 text-center p-4">
-                     <h2 className="text-4xl font-black italic mb-2 text-white">SNAKE</h2>
-                     <p className="text-sm opacity-70 mb-6 font-mono">SWIPE TO MOVE</p>
-                     <button onClick={initGame} className="px-8 py-3 font-bold rounded-full hover:scale-105 transition shadow-lg" style={{ backgroundColor: theme.accentColor, color: theme.background }}>START GAME</button>
-                 </div>
-             )}
-             {status === 'gameover' && (
-                 <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/80 backdrop-blur-sm z-20">
-                     <h2 className="text-4xl font-black text-red-500 italic mb-2">GAME OVER</h2>
-                     <p className="text-xl mb-6 font-mono text-white">SCORE: {score}</p>
-                     <button onClick={initGame} className="px-8 py-3 bg-white text-black font-bold rounded-full hover:scale-105 transition">TRY AGAIN</button>
-                 </div>
-             )}
-             {status === 'paused' && (
-                 <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/60 backdrop-blur-sm z-20">
-                     <h2 className="text-4xl font-bold text-white tracking-widest mb-6">PAUSED</h2>
-                     <button onClick={() => setStatus('playing')} className="w-16 h-16 rounded-full flex items-center justify-center shadow-lg hover:scale-110 transition" style={{ backgroundColor: theme.accentColor, color: theme.background }} aria-label="Resume Game">
-                        <PlayIcon />
-                     </button>
-                 </div>
-             )}
-          </div>
+              {status === 'idle' && (
+                  <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/80 backdrop-blur-sm z-20 text-center p-4">
+                      <h2 className="text-4xl font-black italic mb-2 text-white">SNAKE</h2>
+                      <p className="text-sm opacity-70 mb-6 font-mono">SWIPE TO MOVE</p>
+                      <button onClick={initGame} className="px-8 py-3 font-bold rounded-full hover:scale-105 transition shadow-lg" style={{ backgroundColor: theme.accentColor, color: theme.background }}>START GAME</button>
+                  </div>
+              )}
+              {status === 'gameover' && (
+                  <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/80 backdrop-blur-sm z-20">
+                      <h2 className="text-4xl font-black text-red-500 italic mb-2">GAME OVER</h2>
+                      <p className="text-xl mb-6 font-mono text-white">SCORE: {score}</p>
+                      <button onClick={initGame} className="px-8 py-3 bg-white text-black font-bold rounded-full hover:scale-105 transition">TRY AGAIN</button>
+                  </div>
+              )}
+              {status === 'paused' && (
+                  <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/60 backdrop-blur-sm z-20">
+                      <h2 className="text-4xl font-bold text-white tracking-widest mb-6">PAUSED</h2>
+                      <button onClick={() => setStatus('playing')} className="w-16 h-16 rounded-full flex items-center justify-center shadow-lg hover:scale-110 transition" style={{ backgroundColor: theme.accentColor, color: theme.background }} aria-label="Resume Game">
+                         <PlayIcon />
+                      </button>
+                  </div>
+              )}
+           </div>
        </div>
 
        {/* Right Panel */}
-       <div className="w-full landscape:basis-1/4 p-4 flex flex-col items-center justify-center gap-4">
-            <div className="portrait:hidden w-full max-w-[240px] p-4 rounded-xl bg-black/20 border border-white/10">
-                <h3 className="text-xs font-bold tracking-wider mb-2 opacity-60">CONTROLS</h3>
-                <ul className="text-xs space-y-2 opacity-80 font-mono">
-                    <li className="flex justify-between"><span>Move</span> <span>Arrow Keys</span></li>
-                    <li className="flex justify-between"><span>Pause</span> <span>P / Esc</span></li>
-                </ul>
-            </div>
-            <div className="mt-auto landscape:mt-0">
-              <DPad onDirChange={handleDirChange} />
-            </div>
+       <div className="w-full landscape:basis-1/5 p-4 flex flex-col items-center justify-center gap-4">
+             <div className="portrait:hidden w-full max-w-[240px] p-4 rounded-xl bg-black/20 border border-white/10">
+                 <h3 className="text-xs font-bold tracking-wider mb-2 opacity-60">CONTROLS</h3>
+                 <ul className="text-xs space-y-2 opacity-80 font-mono">
+                     <li className="flex justify-between"><span>Move</span> <span>Arrow Keys</span></li>
+                     <li className="flex justify-between"><span>Pause</span> <span>P / Esc</span></li>
+                 </ul>
+             </div>
+             <div className="mt-auto landscape:mt-0">
+               <DPad onDirChange={handleDirChange} />
+             </div>
        </div>
       
       <Modal isOpen={showTutorial} onClose={() => setShowTutorial(false)} title="HOW TO PLAY SNAKE" titleIcon={<QuestionMarkIcon size={24}/>} theme={theme}>

@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { audioService } from '../services/audioService';
@@ -321,7 +322,7 @@ export const FlappyFly: React.FC<FlappyFlyProps> = ({ onBack }) => {
         e.preventDefault();
         
         if(gameState === 'gameover') {
-            resetGame(true);
+            resetGame();
         } else if (gameState === 'paused') {
             setGameState('playing');
         } else {
@@ -345,7 +346,7 @@ export const FlappyFly: React.FC<FlappyFlyProps> = ({ onBack }) => {
          style={{ backgroundColor: theme.background, color: theme.textColor }}>
       
       {/* Left Panel */}
-      <div className="landscape:basis-1/4 w-full flex flex-col items-center justify-center p-2 gap-4">
+      <div className="landscape:basis-1/5 w-full flex flex-col items-center justify-center p-2 gap-4">
         <div className="w-full max-w-lg flex justify-between items-center z-20 shrink-0">
             <button onClick={onBack} aria-label="Back to menu" className="p-2 rounded-lg hover:bg-white/10"><HomeIcon /></button>
             <h1 className="text-2xl landscape:text-3xl font-black italic" style={{color: theme.accentColor}}>FLAPPY FLY</h1>
@@ -368,7 +369,7 @@ export const FlappyFly: React.FC<FlappyFlyProps> = ({ onBack }) => {
       </div>
 
       {/* Center Panel (Game Area) */}
-      <div ref={gameWrapperRef} className="flex-1 landscape:basis-2/4 flex items-center justify-center min-h-0 min-w-0 w-full">
+      <div ref={gameWrapperRef} className="flex-1 landscape:basis-3/5 flex items-center justify-center min-h-0 min-w-0 w-full">
           <div style={{ transform: `scale(${scale})`, transformOrigin: 'center' }}>
               <div id="flappy-game-area" className="relative overflow-hidden shadow-2xl rounded-lg border-2" style={{ width: GAME_WIDTH, height: GAME_HEIGHT, borderColor: theme.accentColor, backgroundColor: theme.boardBackground }}>
                   <div className="absolute top-2 right-2 z-50 flex gap-2">
@@ -413,7 +414,7 @@ export const FlappyFly: React.FC<FlappyFlyProps> = ({ onBack }) => {
       </div>
 
       {/* Right Panel */}
-      <div className="w-full landscape:basis-1/4 hidden landscape:flex flex-col items-center justify-center p-4">
+      <div className="w-full landscape:basis-1/5 hidden landscape:flex flex-col items-center justify-center p-4">
         <div className="w-full max-w-[240px] p-4 rounded-xl bg-black/20 border border-white/10 text-center">
             <h3 className="text-xs font-bold tracking-wider mb-2 opacity-60">HOW TO PLAY</h3>
             <p className="text-sm opacity-80">Tap anywhere or press <span className="font-mono p-1 rounded bg-black/50">SPACE</span> to flap.</p>
