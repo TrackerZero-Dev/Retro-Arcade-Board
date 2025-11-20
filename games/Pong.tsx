@@ -576,7 +576,7 @@ export const Pong: React.FC<PongProps> = ({ onBack }) => {
       <div className="flex-1 landscape:basis-2/4 min-h-0 min-w-0 flex items-center justify-center p-2">
         <div 
           ref={containerRef}
-          className="relative w-full aspect-[3/4] max-h-full rounded-xl border-2 overflow-hidden shadow-2xl cursor-none"
+          className="relative w-full max-h-full aspect-[3/4] rounded-xl border-2 overflow-hidden shadow-2xl cursor-none"
           style={{ 
               borderColor: theme.accentColor, 
               backgroundColor: theme.boardBackground,

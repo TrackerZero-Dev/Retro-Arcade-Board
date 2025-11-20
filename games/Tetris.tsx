@@ -317,45 +317,43 @@ export const Tetris: React.FC<TetrisProps> = ({ onBack }) => {
                 <div className="scale-75"><NextPiece type={nextPieceType} theme={theme} /></div>
             </div>
            </div>
-           <div className="relative h-full w-auto aspect-[10/20] max-w-full max-h-full">
-             <div className="w-full h-full relative p-1 md:p-2 rounded-xl shadow-2xl bg-black/40 border-2 md:border-4 backdrop-blur-sm" style={{ borderColor: theme.accentColor }}>
-                <Board grid={grid} activePiece={activePiece} theme={theme} />
-                
-                {!isPlaying && !gameOver && (
-                   <div className="absolute inset-0 flex flex-col items-center justify-center z-30 bg-black/90 backdrop-blur-md rounded-lg p-4 text-center">
-                       <h2 className="text-4xl md:text-6xl font-black text-white mb-2 italic transform -skew-x-6">READY?</h2>
-                       <p className="text-sm md:text-base opacity-70 mb-6 font-mono" style={{color: theme.textColor}}>USE ARROW KEYS OR TOUCH CONTROLS</p>
-                       <button onClick={handleStartGame} className="px-8 py-4 text-xl md:text-2xl font-bold rounded-full hover:scale-105 transition-transform shadow-[0_0_30px_rgba(255,255,255,0.4)] animate-pulse" style={{ backgroundColor: theme.accentColor, color: theme.background }}>
-                           PRESS START
-                       </button>
-                       <div className="mt-6 flex items-center justify-center gap-4">
-                          <button onClick={() => setShowTutorial(true)} className="flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-full hover:bg-white/10 transition-colors border border-white/20" style={{ color: theme.textColor }}>
-                            <QuestionMarkIcon size={16} /> HOW TO PLAY
-                          </button>
-                        </div>
-                   </div>
+           <div className="relative w-full max-h-full aspect-[10/20] p-1 md:p-2 rounded-xl shadow-2xl bg-black/40 border-2 md:border-4 backdrop-blur-sm" style={{ borderColor: theme.accentColor }}>
+              <Board grid={grid} activePiece={activePiece} theme={theme} />
+              
+              {!isPlaying && !gameOver && (
+                  <div className="absolute inset-0 flex flex-col items-center justify-center z-30 bg-black/90 backdrop-blur-md rounded-lg p-4 text-center">
+                      <h2 className="text-4xl md:text-6xl font-black text-white mb-2 italic transform -skew-x-6">READY?</h2>
+                      <p className="text-sm md:text-base opacity-70 mb-6 font-mono" style={{color: theme.textColor}}>USE ARROW KEYS OR TOUCH CONTROLS</p>
+                      <button onClick={handleStartGame} className="px-8 py-4 text-xl md:text-2xl font-bold rounded-full hover:scale-105 transition-transform shadow-[0_0_30px_rgba(255,255,255,0.4)] animate-pulse" style={{ backgroundColor: theme.accentColor, color: theme.background }}>
+                          PRESS START
+                      </button>
+                      <div className="mt-6 flex items-center justify-center gap-4">
+                        <button onClick={() => setShowTutorial(true)} className="flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-full hover:bg-white/10 transition-colors border border-white/20" style={{ color: theme.textColor }}>
+                          <QuestionMarkIcon size={16} /> HOW TO PLAY
+                        </button>
+                      </div>
+                  </div>
+              )}
+              {gameOver && (
+                    <div className="absolute inset-0 flex flex-col items-center justify-center z-30 bg-black/90 backdrop-blur-md rounded-lg p-4 text-center">
+                        <h2 className="text-4xl md:text-5xl font-black text-white mb-2 italic transform -skew-x-6">GAME OVER</h2>
+                        <p className="text-xl md:text-2xl text-gray-300 mb-6 md:mb-8 font-retro">SCORE: {score}</p>
+                        <button onClick={resetGame} className="px-6 py-3 md:px-8 md:py-4 text-lg md:text-xl font-bold rounded-full hover:scale-105 transition-transform shadow-[0_0_20px_rgba(255,255,255,0.3)] animate-pulse flex items-center gap-2" style={{ backgroundColor: theme.accentColor, color: theme.background }}>
+                            <RestartIcon /> PLAY AGAIN
+                        </button>
+                    </div>
                 )}
-                {gameOver && (
-                      <div className="absolute inset-0 flex flex-col items-center justify-center z-30 bg-black/90 backdrop-blur-md rounded-lg p-4 text-center">
-                          <h2 className="text-4xl md:text-5xl font-black text-white mb-2 italic transform -skew-x-6">GAME OVER</h2>
-                          <p className="text-xl md:text-2xl text-gray-300 mb-6 md:mb-8 font-retro">SCORE: {score}</p>
-                          <button onClick={resetGame} className="px-6 py-3 md:px-8 md:py-4 text-lg md:text-xl font-bold rounded-full hover:scale-105 transition-transform shadow-[0_0_20px_rgba(255,255,255,0.3)] animate-pulse flex items-center gap-2" style={{ backgroundColor: theme.accentColor, color: theme.background }}>
-                              <RestartIcon /> PLAY AGAIN
-                          </button>
-                      </div>
-                  )}
-                  {paused && !gameOver && isPlaying && (
-                      <div className="absolute inset-0 flex flex-col items-center justify-center z-20 bg-black/60 backdrop-blur-sm rounded-lg gap-4">
-                          <h2 className="text-3xl md:text-4xl font-bold text-white tracking-widest border-4 px-6 py-3 md:px-8 md:py-4 rounded-xl transform -rotate-2" style={{borderColor: theme.accentColor}}>PAUSED</h2>
-                          <button onClick={() => setPaused(false)} className="w-16 h-16 rounded-full flex items-center justify-center hover:scale-110 transition-transform shadow-xl" style={{ backgroundColor: theme.accentColor, color: theme.background }} aria-label="Resume Game">
-                              <PlayIcon />
-                          </button>
-                          <button onClick={onBack} className="px-6 py-2 rounded-full font-bold text-sm hover:bg-white/10 transition-colors border border-white/20" style={{ color: theme.textColor }}>
-                              EXIT TO MENU
-                          </button>
-                      </div>
-                  )}
-             </div>
+                {paused && !gameOver && isPlaying && (
+                    <div className="absolute inset-0 flex flex-col items-center justify-center z-20 bg-black/60 backdrop-blur-sm rounded-lg gap-4">
+                        <h2 className="text-3xl md:text-4xl font-bold text-white tracking-widest border-4 px-6 py-3 md:px-8 md:py-4 rounded-xl transform -rotate-2" style={{borderColor: theme.accentColor}}>PAUSED</h2>
+                        <button onClick={() => setPaused(false)} className="w-16 h-16 rounded-full flex items-center justify-center hover:scale-110 transition-transform shadow-xl" style={{ backgroundColor: theme.accentColor, color: theme.background }} aria-label="Resume Game">
+                            <PlayIcon />
+                        </button>
+                        <button onClick={onBack} className="px-6 py-2 rounded-full font-bold text-sm hover:bg-white/10 transition-colors border border-white/20" style={{ color: theme.textColor }}>
+                            EXIT TO MENU
+                        </button>
+                    </div>
+                )}
            </div>
         </div>
 
