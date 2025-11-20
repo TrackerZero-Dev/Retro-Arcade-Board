@@ -27,7 +27,7 @@ export const Controls: React.FC<ControlsProps> = React.memo(({
 }) => {
 
   const ArcadeButton = ({ onClick, label, size = "normal", colorType = "accent", icon = null, ariaLabel }: any) => {
-    const sizeClasses = size === "large" ? "w-20 h-20 text-2xl" : "w-14 h-14 text-xl";
+    const sizeClasses = size === "large" ? "w-16 h-16 text-xl" : "w-12 h-12 text-lg";
     const baseColor = colorType === "accent" ? theme.accentColor : theme.gridLines;
     const textColor = colorType === "accent" ? theme.background : theme.textColor;
     
@@ -86,9 +86,9 @@ export const Controls: React.FC<ControlsProps> = React.memo(({
            }}
            aria-label={ariaLabel}
            className={`
-             w-14 h-12
+             w-12 h-10
              flex items-center justify-center
-             text-xl font-bold
+             text-lg font-bold
              active:bg-white/10
              transition-colors
              bg-white/5
@@ -112,7 +112,7 @@ export const Controls: React.FC<ControlsProps> = React.memo(({
           {/* Movement Controls */}
           <div className="flex flex-col items-center gap-2 flex-1">
              {controlMode === 'buttons' ? (
-                <div className="flex items-center justify-center bg-black/20 p-1 rounded-2xl border-2 w-full max-w-[200px]" style={{ borderColor: theme.gridLines }}>
+                <div className="flex items-center justify-center bg-black/20 p-1 rounded-2xl border-2 w-full max-w-[180px]" style={{ borderColor: theme.gridLines }}>
                     <DPadButton onClick={onMoveLeft} direction="left" ariaLabel="Move Left" />
                     <DPadButton onClick={onDrop} direction="down" ariaLabel="Soft Drop" />
                     <DPadButton onClick={onMoveRight} direction="right" ariaLabel="Move Right" />
@@ -181,7 +181,7 @@ export const Controls: React.FC<ControlsProps> = React.memo(({
                     onClick={onRotate} 
                     ariaLabel="Rotate"
                     colorType="secondary"
-                    icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M21.5 15H17a2 2 0 00-2 2v4.5"/><path d="M7 3.3v1.7a3 3 0 003 3h0a2 2 0 012 2v0c0 1.1.9 2 2 2a2 2 0 002-2h0c0-1.1.9-2 2-2h3.2"/><path d="M11 22v-4a2 2 0 00-2-2h0a2 2 0 01-2-2v-1a2 2 0 00-2-2H2"/></svg>}
+                    icon={<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M21.5 15H17a2 2 0 00-2 2v4.5"/><path d="M7 3.3v1.7a3 3 0 003 3h0a2 2 0 012 2v0c0 1.1.9 2 2 2a2 2 0 002-2h0c0-1.1.9-2 2-2h3.2"/><path d="M11 22v-4a2 2 0 00-2-2h0a2 2 0 01-2-2v-1a2 2 0 00-2-2H2"/></svg>}
                  />
                  <span className="text-[10px] font-bold opacity-50" style={{color: theme.textColor}}>ROT</span>
               </div>

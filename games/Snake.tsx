@@ -367,7 +367,7 @@ export const Snake: React.FC<SnakeProps> = ({ onBack }) => {
        {/* Center Panel */}
        <div className="flex-1 landscape:basis-3/5 flex items-center justify-center p-4 w-full h-full relative min-h-0 min-w-0">
            <div 
-              className="relative shadow-2xl rounded-lg border-2 overflow-hidden transition-colors duration-300 w-full max-h-full aspect-square"
+              className="relative shadow-2xl rounded-lg border-2 overflow-hidden transition-colors duration-300 h-full max-w-full aspect-square"
               style={{
                   display: 'grid',
                   gridTemplateColumns: `repeat(${GRID_SIZE}, 1fr)`,

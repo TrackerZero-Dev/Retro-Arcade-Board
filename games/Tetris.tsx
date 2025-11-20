@@ -216,10 +216,10 @@ export const Tetris: React.FC<TetrisProps> = ({ onBack }) => {
       style={{ backgroundColor: theme.background }}
     >
       {/* Game Container */}
-      <div className="w-full h-full max-w-7xl flex flex-col landscape:flex-row items-stretch justify-center landscape:gap-4 landscape:p-4">
+      <div className="w-full h-full max-w-7xl flex flex-col landscape:flex-row items-stretch justify-center landscape:p-4">
         
         {/* Left Column: Header / Stats */}
-        <div className="w-full landscape:basis-1/5 flex flex-col gap-2 items-center justify-center p-2 z-10 relative">
+        <div className="w-full landscape:basis-1/4 flex flex-col gap-2 items-center justify-center p-2 z-10 relative">
           
           <div className="w-full flex justify-between items-center px-2">
             <button
@@ -240,7 +240,7 @@ export const Tetris: React.FC<TetrisProps> = ({ onBack }) => {
                {isPlaying && !gameOver && (
                   <button 
                     onClick={(e) => { e.stopPropagation(); setPaused(!paused); }}
-                    className="w-9 h-9 portrait:md:hidden rounded-lg border flex items-center justify-center bg-black/20"
+                    className="w-9 h-9 portrait:md:hidden landscape:hidden rounded-lg border flex items-center justify-center bg-black/20"
                     style={{ borderColor: theme.textColor, color: theme.textColor }}
                     aria-label={paused ? "Resume" : "Pause"}
                   >
@@ -250,7 +250,7 @@ export const Tetris: React.FC<TetrisProps> = ({ onBack }) => {
                {isPlaying && (
                   <button 
                     onClick={(e) => { e.stopPropagation(); resetGame(); }}
-                    className="w-9 h-9 portrait:md:hidden rounded-lg border flex items-center justify-center hover:bg-red-500/20 bg-black/20"
+                    className="w-9 h-9 portrait:md:hidden landscape:hidden rounded-lg border flex items-center justify-center hover:bg-red-500/20 bg-black/20"
                     style={{ borderColor: '#ef4444', color: '#ef4444' }}
                     aria-label="Restart"
                   >
@@ -295,7 +295,7 @@ export const Tetris: React.FC<TetrisProps> = ({ onBack }) => {
         </div>
 
         {/* Center Play Area (Board) */}
-        <div className="flex-1 min-h-0 w-full landscape:basis-3/5 flex flex-col items-center justify-center p-2">
+        <div className="flex-1 min-h-0 w-full landscape:basis-1/2 flex flex-col items-center justify-center p-4 landscape:p-2">
            <div className="flex landscape:hidden w-full justify-between items-stretch gap-2 max-w-[550px] px-2 mb-2">
             <div className="flex flex-col gap-1 flex-1">
                 <div className="flex-1 bg-black/20 px-3 py-1 rounded border border-white/10 flex justify-between items-center">
@@ -317,7 +317,7 @@ export const Tetris: React.FC<TetrisProps> = ({ onBack }) => {
                 <div className="scale-75"><NextPiece type={nextPieceType} theme={theme} /></div>
             </div>
            </div>
-           <div className="relative w-full max-h-full aspect-[10/20] p-1 md:p-2 rounded-xl shadow-2xl bg-black/40 border-2 md:border-4 backdrop-blur-sm" style={{ borderColor: theme.accentColor }}>
+           <div className="relative max-w-full h-full aspect-[10/20] p-1 md:p-2 rounded-xl shadow-2xl bg-black/40 border-2 md:border-4 backdrop-blur-sm" style={{ borderColor: theme.accentColor }}>
               <Board grid={grid} activePiece={activePiece} theme={theme} />
               
               {!isPlaying && !gameOver && (
@@ -358,7 +358,7 @@ export const Tetris: React.FC<TetrisProps> = ({ onBack }) => {
         </div>
 
         {/* Right Column: Next Piece / Controls */}
-        <div className="w-full landscape:basis-1/5 flex flex-col items-center justify-center p-2 gap-4">
+        <div className="w-full landscape:basis-1/4 flex flex-col items-center justify-center p-2 gap-2">
            <div className="hidden landscape:flex flex-col items-center gap-4 w-full max-w-[240px]">
              <div className="bg-black/20 p-6 rounded-xl border-2 flex flex-col items-center w-full" style={{ borderColor: theme.accentColor }}>
                 <p className="text-xs font-bold tracking-wider mb-4 opacity-80 self-start" style={{ color: theme.textColor }}>NEXT PIECE</p>
