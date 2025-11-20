@@ -493,6 +493,41 @@ class AudioService {
         osc.start(t);
         osc.stop(t + 1.5);
         break;
+
+      case 'merge': {
+        const osc1 = this.ctx.createOscillator();
+        const osc2 = this.ctx.createOscillator();
+        const mergeGain = this.ctx.createGain();
+        osc1.connect(mergeGain);
+        osc2.connect(mergeGain);
+        mergeGain.connect(this.sfxGain!);
+
+        osc1.type = 'sine';
+        osc2.type = 'triangle';
+
+        osc1.frequency.setValueAtTime(440, t);
+        osc2.frequency.setValueAtTime(440 * 1.5, t);
+        
+        mergeGain.gain.setValueAtTime(0, t);
+        mergeGain.gain.linearRampToValueAtTime(0.15, t + 0.02);
+        mergeGain.gain.exponentialRampToValueAtTime(0.01, t + 0.2);
+
+        osc1.start(t);
+        osc2.start(t);
+        osc1.stop(t + 0.2);
+        osc2.stop(t + 0.2);
+        break;
+      }
+      
+      case 'spawn':
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(1000, t);
+        osc.frequency.exponentialRampToValueAtTime(800, t + 0.1);
+        gain.gain.setValueAtTime(0.08, t);
+        gain.gain.exponentialRampToValueAtTime(0.01, t + 0.1);
+        osc.start(t);
+        osc.stop(t + 0.1);
+        break;
     }
   }
 }

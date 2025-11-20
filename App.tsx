@@ -1,4 +1,3 @@
-
 import React, { useState, lazy, Suspense, useCallback } from 'react';
 
 const Tetris = lazy(() => import('./games/Tetris').then(module => ({ default: module.Tetris })));
@@ -6,6 +5,7 @@ const Snake = lazy(() => import('./games/Snake').then(module => ({ default: modu
 const TicTacToe = lazy(() => import('./games/TicTacToe').then(module => ({ default: module.TicTacToe })));
 const FlappyFly = lazy(() => import('./games/FlappyFly').then(module => ({ default: module.FlappyFly })));
 const Pong = lazy(() => import('./games/Pong').then(module => ({ default: module.Pong })));
+const Twenty48 = lazy(() => import('./games/2048').then(module => ({ default: module.Twenty48 })));
 
 
 interface GameCardProps {
@@ -186,6 +186,7 @@ const App: React.FC = () => {
         {activeGame === 'tictactoe' && <TicTacToe onBack={handleBack} />}
         {activeGame === 'flappyfly' && <FlappyFly onBack={handleBack} />}
         {activeGame === 'pong' && <Pong onBack={handleBack} />}
+        {activeGame === '2048' && <Twenty48 onBack={handleBack} />}
       </Suspense>
     );
   }
@@ -266,6 +267,15 @@ const App: React.FC = () => {
               onClick={() => setActiveGame('flappyfly')}
             />
 
+            {/* 2048 */}
+            <GameCard 
+              title="2048" 
+              description="Merge numbers. Slide tiles. Reach 2048."
+              icon={<Game2048Icon />}
+              color="#f59e0b"
+              onClick={() => setActiveGame('2048')}
+            />
+
             {/* Space Invaders */}
             <GameCard 
               title="Invaders" 
@@ -308,15 +318,6 @@ const App: React.FC = () => {
               description="Logic puzzle. Flag bombs, clear the grid."
               icon={<MinesweeperIcon />}
               color="#94a3b8"
-              disabled
-            />
-
-            {/* 2048 */}
-            <GameCard 
-              title="2048" 
-              description="Merge numbers. Slide tiles. Reach 2048."
-              icon={<Game2048Icon />}
-              color="#f59e0b"
               disabled
             />
 
