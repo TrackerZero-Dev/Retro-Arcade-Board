@@ -372,6 +372,7 @@ export const Snake: React.FC<SnakeProps> = ({ onBack }) => {
                     <h1 className="text-3xl font-black italic" style={{ color: theme.accentColor }}>SNAKE</h1>
                </div>
                <div className="flex items-center gap-2">
+                    <button onClick={openTutorial} className="p-2 rounded-lg bg-black/20"><QuestionMarkIcon /></button>
                     <button onClick={toggleTheme} className="p-2 rounded-lg bg-black/20" style={{color: theme.accentColor}}><ThemeIcon/></button>
                     <button onClick={openSettings} className="p-2 rounded-lg bg-black/20"><SettingsIcon/></button>
                </div>
@@ -391,7 +392,7 @@ export const Snake: React.FC<SnakeProps> = ({ onBack }) => {
        {/* CENTER COLUMN (Board) */}
        <div className="flex-grow landscape:flex-grow-0 landscape:basis-1/2 w-full flex items-center justify-center min-h-0 p-2">
            <div 
-              className="relative shadow-2xl rounded-lg border-2 overflow-hidden transition-colors duration-300 max-w-full h-full aspect-square"
+              className="relative shadow-2xl rounded-lg border-2 overflow-hidden transition-colors duration-300 aspect-square w-full max-h-full landscape:w-auto landscape:h-full mx-auto"
               style={{
                   display: 'grid',
                   gridTemplateColumns: `repeat(${GRID_SIZE}, 1fr)`,
@@ -456,7 +457,15 @@ export const Snake: React.FC<SnakeProps> = ({ onBack }) => {
        </div>
        
        {/* PORTRAIT FOOTER */}
-       <div className="landscape:hidden w-full shrink-0 px-4 pb-4 flex justify-center">
+       <div className="landscape:hidden w-full shrink-0 px-4 pb-4 flex flex-col gap-4 items-center">
+           <div className="flex gap-4 w-full max-w-[200px]">
+               <button onClick={() => setStatus(s => s === 'paused' ? 'playing' : 'paused')} className="flex-1 p-3 rounded-xl bg-black/20 border border-white/10 flex items-center justify-center" disabled={status === 'idle' || status === 'gameover'}>
+                   {status === 'paused' ? <PlayIcon /> : <PauseIcon />}
+               </button>
+               <button onClick={initGame} className="flex-1 p-3 rounded-xl bg-black/20 border border-white/10 text-red-500 flex items-center justify-center">
+                   <RestartIcon />
+               </button>
+           </div>
            <DPad onDirChange={handleDirChange} />
        </div>
       

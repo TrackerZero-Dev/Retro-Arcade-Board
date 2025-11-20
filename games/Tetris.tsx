@@ -255,6 +255,7 @@ export const Tetris: React.FC<TetrisProps> = ({ onBack }) => {
                 <h1 className="text-4xl font-black italic tracking-tighter" style={{ color: theme.accentColor }}>TETRIS</h1>
              </div>
              <div className="flex items-center gap-2">
+                  <button onClick={openTutorial} className="p-2 rounded-lg bg-black/20"><QuestionMarkIcon/></button>
                   <button onClick={toggleTheme} className="p-2 rounded-lg bg-black/20" style={{color: theme.accentColor}}><ThemeIcon/></button>
                   <button onClick={openSettings} className="p-2 rounded-lg bg-black/20"><SettingsIcon/></button>
              </div>
