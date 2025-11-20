@@ -1,5 +1,4 @@
 
-
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { audioService } from '../services/audioService';
@@ -85,13 +84,6 @@ const moveBoard = (board: Board, direction: 'left' | 'right' | 'up' | 'down', on
     let rotatedBoard = newBoard;
     let rotations = 0;
     
-    // Standard logic for Clockwise rotation:
-    // Left: 0 rot
-    // Up: 1 rot (Top becomes Right - Wait, slide logic is Left-aligned. If we rotate 90CW, Top becomes Right. Slide Left moves Right to Left. This moves Top to Bottom?)
-    // Actually, let's rely on the behavior adjustment requested:
-    // Previous logic: Up=3, Down=1. Result was inverted.
-    // New logic: Up=1, Down=3.
-    
     if (direction === 'up') { rotatedBoard = rotateBoard(newBoard); rotations = 1; }
     if (direction === 'right') { rotatedBoard = rotateBoard(rotateBoard(newBoard)); rotations = 2; }
     if (direction === 'down') { rotatedBoard = rotateBoard(rotateBoard(rotateBoard(newBoard))); rotations = 3; }
@@ -134,16 +126,14 @@ const hexToRgb = (hex: string): { r: number; g: number; b: number } | null => {
 };
 
 const getTileStyles = (theme: Theme, value: number): React.CSSProperties => {
-    // Universal Font Size logic
     const fontSize = value < 128 ? '5.0cqw' : value < 1024 ? '4.2cqw' : '3.2cqw';
 
-    // Retro theme is perfect, return its specific styles first.
     if (theme.name === 'Retro Handheld') {
         return { 
             background: theme.boardBackground, 
             color: theme.textColor, 
             border: `3px solid ${theme.textColor}`, 
-            boxShadow: `inset 0 0 0 3px ${theme.boardBackground}`, // Creates inner border effect
+            boxShadow: `inset 0 0 0 3px ${theme.boardBackground}`,
             fontSize,
             fontWeight: 'bold'
         };
@@ -186,11 +176,10 @@ const getTileStyles = (theme: Theme, value: number): React.CSSProperties => {
         8192: { bg: 'linear-gradient(45deg, #fde047, #67e8f9)', color: '#2e1065', shadow: '0 0 30px #fde047' },
     };
 
-    // Revised Dark Mode for High Contrast
     const darkMode = {
-        2:    { bg: '#d1d5db', color: '#111827' }, // Light gray background, dark text
-        4:    { bg: '#9ca3af', color: '#111827' }, // Slightly darker gray
-        8:    { bg: '#f59e0b', color: '#ffffff' }, // Orange
+        2:    { bg: '#d1d5db', color: '#111827' }, 
+        4:    { bg: '#9ca3af', color: '#111827' }, 
+        8:    { bg: '#f59e0b', color: '#ffffff' }, 
         16:   { bg: '#f97316', color: '#ffffff' },
         32:   { bg: '#ef4444', color: '#ffffff' },
         64:   { bg: '#ec4899', color: '#ffffff' },
@@ -216,17 +205,15 @@ const getTileStyles = (theme: Theme, value: number): React.CSSProperties => {
         color = styleMap[value].color;
         boxShadow = styleMap[value].shadow || 'none';
         border = styleMap[value].border || 'none';
-    } else if (styleMap === null) { // Programmatic fallback for AI/other themes
-        const logValue = Math.log2(value) - 1; // 2->0, 4->1, 8->2, ...
+    } else if (styleMap === null) {
+        const logValue = Math.log2(value) - 1;
         const rgb = hexToRgb(theme.accentColor);
         const opacities = [0.5, 0.6, 0.7, 0.8, 0.9, 1.0]; 
 
         if (rgb) {
             const effectiveOpacity = opacities[Math.min(logValue, 5)] ?? 1.0;
-            // Ensure fallback is visible against dark backgrounds
             background = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${effectiveOpacity})`;
             color = theme.background;
-            // Add border for better separation
             border = `1px solid ${theme.accentColor}`;
         } else {
             background = theme.accentColor;
@@ -309,7 +296,10 @@ export const Twenty48: React.FC<{onBack: () => void}> = ({ onBack }) => {
         }
     }, [board, score, status, difficulty, highScore, setHighScores]);
     
-    // Input Handlers
+    const toggleTheme = useCallback(() => {
+        setCurrentThemeIndex(prev => (prev + 1) % THEMES.length);
+    }, []);
+
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
             if (showSettings || showTutorial) return;
@@ -318,7 +308,7 @@ export const Twenty48: React.FC<{onBack: () => void}> = ({ onBack }) => {
                 return;
             }
             if (status === 'won' && (e.key === ' ' || e.key === 'Enter')) {
-                setStatus('playing'); // Continue playing
+                setStatus('playing'); 
                 return;
             }
             switch (e.key) {
@@ -351,7 +341,6 @@ export const Twenty48: React.FC<{onBack: () => void}> = ({ onBack }) => {
         touchStartRef.current = null;
     };
     
-    // Audio Effects
     useEffect(() => { audioService.setTheme(theme.name) }, [theme.name]);
     useEffect(() => { audioService.setVolumes(musicVolume, sfxVolume) }, [musicVolume, sfxVolume]);
     useEffect(() => {
@@ -361,89 +350,131 @@ export const Twenty48: React.FC<{onBack: () => void}> = ({ onBack }) => {
     }, [status]);
     
     return (
-        <div className="h-[100dvh] w-full flex flex-col items-center justify-center p-4" style={{ backgroundColor: theme.background, color: theme.textColor }}>
-            <div className="w-full max-w-lg mx-auto flex flex-col h-full">
-                <header className="flex items-center justify-between mb-4 w-full">
-                    <div className="flex items-center gap-2">
-                        <button onClick={onBack} className="p-2 rounded-lg hover:bg-white/10"><HomeIcon/></button>
-                        <h1 className="text-3xl md:text-5xl font-black italic" style={{ color: theme.accentColor }}>2048</h1>
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <div className="text-center p-2 rounded-lg bg-black/20"><div className="text-xs opacity-70">SCORE</div><div className="font-bold text-lg">{score}</div></div>
-                        <div className="text-center p-2 rounded-lg bg-black/20"><div className="text-xs opacity-70">BEST</div><div className="font-bold text-lg">{highScore}</div></div>
-                    </div>
-                </header>
-
-                <div className="flex-grow w-full flex items-center justify-center min-h-0">
-                    <div 
-                        className="relative rounded-lg aspect-square w-full max-w-lg" 
-                        style={{ backgroundColor: theme.boardBackground, padding: '10px', containerType: 'inline-size' }}
-                        onTouchStart={handleTouchStart}
-                        onTouchEnd={handleTouchEnd}
-                    >
-                        {/* Grid Cells - Aligned exactly with Tiles using transform */}
-                        {Array.from({ length: 16 }).map((_, i) => {
-                            const r = Math.floor(i / 4);
-                            const c = i % 4;
-                            return (
-                                <div key={i} 
-                                    className="absolute rounded-md"
-                                    style={{ 
-                                        width: 'calc(25% - 10px)',
-                                        height: 'calc(25% - 10px)',
-                                        backgroundColor: theme.gridLines,
-                                        top: '10px',
-                                        left: '10px',
-                                        transform: `translate(calc(${c} * (100% + 5px)), calc(${r} * (100% + 5px)))`,
-                                    }}
-                                />
-                            );
-                        })}
-                        
-                        {/* Tiles */}
-                        {flatTiles.map(tile => (
-                            <div key={tile.id} className="absolute flex items-center justify-center font-black rounded-md transition-all duration-200 z-10"
-                                 style={{
-                                     width: 'calc(25% - 10px)',
-                                     height: 'calc(25% - 10px)',
-                                     transform: `translate(calc(${tile.c} * (100% + 5px)), calc(${tile.r} * (100% + 5px)))`,
-                                     top: '10px', 
-                                     left: '10px',
-                                     ...getTileStyles(theme, tile.value)
-                                 }}
-                            >
-                                {tile.value}
-                            </div>
-                        ))}
-                        
-                        {/* Game Overlays */}
-                        {status !== 'playing' && (
-                            <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/70 backdrop-blur-sm rounded-lg text-center z-20 p-4">
-                                {status === 'idle' && <>
-                                    <h2 className="text-4xl font-black mb-4">Ready to slide?</h2>
-                                    <button onClick={startGame} className="px-8 py-3 rounded-full font-bold shadow-lg" style={{backgroundColor: theme.accentColor, color: theme.background}}>START GAME</button>
-                                </>}
-                                {status === 'gameover' && <>
-                                    <h2 className="text-4xl font-black text-red-500 mb-2">GAME OVER</h2>
-                                    <button onClick={startGame} className="px-6 py-3 mt-4 rounded-full font-bold shadow-lg flex items-center gap-2" style={{backgroundColor: theme.textColor, color: theme.background}}><RestartIcon /> TRY AGAIN</button>
-                                </>}
-                                {status === 'won' && <>
-                                    <h2 className="text-4xl font-black mb-2" style={{color: theme.accentColor}}>YOU WIN!</h2>
-                                    <p className="mb-4">You reached 2048! Keep playing to get a higher score.</p>
-                                    <button onClick={() => setStatus('playing')} className="px-8 py-3 rounded-full font-bold shadow-lg" style={{backgroundColor: theme.accentColor, color: theme.background}}>CONTINUE</button>
-                                </>}
-                            </div>
-                        )}
-                    </div>
+        <div className="h-[100dvh] w-full flex flex-col landscape:flex-row items-stretch justify-center transition-colors duration-500 overflow-hidden touch-none select-none p-2 md:p-4" 
+             style={{ backgroundColor: theme.background, color: theme.textColor }}>
+            
+            {/* LANDSCAPE LEFT COLUMN (Hidden in Portrait) */}
+            <div className="hidden landscape:flex w-full basis-1/4 flex-col items-center justify-center p-4 gap-6 shrink-0 z-10">
+                {/* Header Row inside Left Col */}
+                <div className="flex items-center justify-between w-full max-w-[240px]">
+                    <button onClick={onBack} className="p-2 rounded-lg hover:bg-white/10"><HomeIcon/></button>
+                    <h1 className="text-4xl font-black italic" style={{color: theme.accentColor}}>2048</h1>
+                </div>
+                
+                {/* Icons Row */}
+                <div className="flex gap-2 w-full max-w-[240px] justify-center">
+                     <button onClick={() => setShowTutorial(true)} className="p-2 rounded-lg hover:bg-white/10"><QuestionMarkIcon/></button>
+                     <button onClick={toggleTheme} className="p-2 rounded-lg hover:bg-white/10" style={{color: theme.accentColor}}><ThemeIcon/></button>
+                     <button onClick={() => setShowSettings(true)} className="p-2 rounded-lg hover:bg-white/10"><SettingsIcon/></button>
                 </div>
 
-                <footer className="flex items-center justify-center gap-4 mt-4 w-full">
-                    <button onClick={() => setShowTutorial(true)} className="p-3 rounded-lg hover:bg-white/10" aria-label="How to Play"><QuestionMarkIcon/></button>
-                    <button onClick={() => setCurrentThemeIndex(i => (i + 1) % THEMES.length)} className="p-3 rounded-lg hover:bg-white/10" style={{color: theme.accentColor}} aria-label="Change Theme"><ThemeIcon/></button>
-                    <button onClick={startGame} className="p-3 rounded-lg hover:bg-white/10" aria-label="Restart Game"><RestartIcon/></button>
-                    <button onClick={() => setShowSettings(true)} className="p-3 rounded-lg hover:bg-white/10" aria-label="Settings"><SettingsIcon/></button>
-                </footer>
+                {/* Scores */}
+                <div className="w-full max-w-[240px] bg-black/20 p-4 rounded-xl border-2 backdrop-blur-sm" style={{borderColor: theme.accentColor}}>
+                    <p className="text-xs font-bold opacity-70">SCORE</p>
+                    <p className="text-4xl font-bold">{score}</p>
+                </div>
+                 <div className="w-full max-w-[240px] bg-black/20 p-4 rounded-xl border-2 backdrop-blur-sm" style={{borderColor: theme.textColor + '50'}}>
+                    <p className="text-xs font-bold opacity-70">BEST</p>
+                    <p className="text-4xl font-bold">{highScore}</p>
+                </div>
+
+                <button onClick={startGame} className="w-full max-w-[240px] py-3 rounded-xl bg-white/10 hover:bg-white/20 font-bold flex items-center justify-center gap-2 border border-white/20">
+                    <RestartIcon/> New Game
+                </button>
             </div>
+
+            {/* PORTRAIT HEADER (Hidden in Landscape) */}
+            <header className="flex landscape:hidden items-center justify-between mb-4 w-full max-w-lg px-2 pt-2 shrink-0">
+                <div className="flex items-center gap-2">
+                    <button onClick={onBack} className="p-2 rounded-lg hover:bg-white/10"><HomeIcon/></button>
+                    <h1 className="text-3xl md:text-5xl font-black italic" style={{ color: theme.accentColor }}>2048</h1>
+                </div>
+                <div className="flex items-center gap-2">
+                    <div className="text-center p-2 rounded-lg bg-black/20"><div className="text-xs opacity-70">SCORE</div><div className="font-bold text-lg">{score}</div></div>
+                    <div className="text-center p-2 rounded-lg bg-black/20"><div className="text-xs opacity-70">BEST</div><div className="font-bold text-lg">{highScore}</div></div>
+                </div>
+            </header>
+
+            {/* CENTER COLUMN (Board) */}
+            <div className="flex-grow landscape:flex-grow-0 landscape:basis-1/2 w-full flex items-center justify-center min-h-0 p-2">
+                <div 
+                    className="relative rounded-lg aspect-square w-full max-w-lg max-h-full shadow-2xl" 
+                    style={{ backgroundColor: theme.boardBackground, padding: '10px', containerType: 'inline-size' }}
+                    onTouchStart={handleTouchStart}
+                    onTouchEnd={handleTouchEnd}
+                >
+                    {Array.from({ length: 16 }).map((_, i) => {
+                        const r = Math.floor(i / 4);
+                        const c = i % 4;
+                        return (
+                            <div key={i} 
+                                className="absolute rounded-md"
+                                style={{ 
+                                    width: 'calc(25% - 10px)',
+                                    height: 'calc(25% - 10px)',
+                                    backgroundColor: theme.gridLines,
+                                    top: '10px',
+                                    left: '10px',
+                                    transform: `translate(calc(${c} * (100% + 5px)), calc(${r} * (100% + 5px)))`,
+                                }}
+                            />
+                        );
+                    })}
+                    
+                    {flatTiles.map(tile => (
+                        <div key={tile.id} className="absolute flex items-center justify-center font-black rounded-md transition-all duration-200 z-10"
+                                style={{
+                                    width: 'calc(25% - 10px)',
+                                    height: 'calc(25% - 10px)',
+                                    transform: `translate(calc(${tile.c} * (100% + 5px)), calc(${tile.r} * (100% + 5px)))`,
+                                    top: '10px', 
+                                    left: '10px',
+                                    ...getTileStyles(theme, tile.value)
+                                }}
+                        >
+                            {tile.value}
+                        </div>
+                    ))}
+                    
+                    {status !== 'playing' && (
+                        <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/70 backdrop-blur-sm rounded-lg text-center z-20 p-4">
+                            {status === 'idle' && <>
+                                <h2 className="text-4xl font-black mb-4">Ready to slide?</h2>
+                                <button onClick={startGame} className="px-8 py-3 rounded-full font-bold shadow-lg" style={{backgroundColor: theme.accentColor, color: theme.background}}>START GAME</button>
+                            </>}
+                            {status === 'gameover' && <>
+                                <h2 className="text-4xl font-black text-red-500 mb-2">GAME OVER</h2>
+                                <button onClick={startGame} className="px-6 py-3 mt-4 rounded-full font-bold shadow-lg flex items-center gap-2" style={{backgroundColor: theme.textColor, color: theme.background}}><RestartIcon /> TRY AGAIN</button>
+                            </>}
+                            {status === 'won' && <>
+                                <h2 className="text-4xl font-black mb-2" style={{color: theme.accentColor}}>YOU WIN!</h2>
+                                <p className="mb-4">You reached 2048! Keep playing to get a higher score.</p>
+                                <button onClick={() => setStatus('playing')} className="px-8 py-3 rounded-full font-bold shadow-lg" style={{backgroundColor: theme.accentColor, color: theme.background}}>CONTINUE</button>
+                            </>}
+                        </div>
+                    )}
+                </div>
+            </div>
+
+            {/* RIGHT COLUMN (Hidden in Portrait) */}
+            <div className="hidden landscape:flex w-full basis-1/4 flex-col items-center justify-center p-4 shrink-0 z-10">
+                 <div className="bg-black/20 p-6 rounded-xl border border-white/10 max-w-[240px] w-full text-center">
+                     <h3 className="font-bold mb-4 opacity-80 tracking-widest">CONTROLS</h3>
+                     <ul className="text-sm space-y-3 opacity-70 font-mono">
+                         <li className="flex justify-between border-b border-white/5 pb-1"><span>Move</span> <span>Arrows</span></li>
+                         <li className="flex justify-between border-b border-white/5 pb-1"><span>Move</span> <span>Swipe</span></li>
+                         <li className="flex justify-between border-b border-white/5 pb-1"><span>Restart</span> <span>Space</span></li>
+                     </ul>
+                 </div>
+            </div>
+
+            {/* PORTRAIT FOOTER (Hidden in Landscape) */}
+            <footer className="flex landscape:hidden items-center justify-center gap-4 mt-4 w-full pb-4 shrink-0">
+                <button onClick={() => setShowTutorial(true)} className="p-3 rounded-lg hover:bg-white/10" aria-label="How to Play"><QuestionMarkIcon/></button>
+                <button onClick={toggleTheme} className="p-3 rounded-lg hover:bg-white/10" style={{color: theme.accentColor}} aria-label="Change Theme"><ThemeIcon/></button>
+                <button onClick={startGame} className="p-3 rounded-lg hover:bg-white/10" aria-label="Restart Game"><RestartIcon/></button>
+                <button onClick={() => setShowSettings(true)} className="p-3 rounded-lg hover:bg-white/10" aria-label="Settings"><SettingsIcon/></button>
+            </footer>
 
             <Modal isOpen={showTutorial} onClose={() => setShowTutorial(false)} title="HOW TO PLAY 2048" theme={theme} titleIcon={<QuestionMarkIcon/>}>
                 <div className="space-y-4">
