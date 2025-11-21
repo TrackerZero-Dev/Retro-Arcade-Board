@@ -1,3 +1,4 @@
+
 import React, { useState, lazy, Suspense, useCallback } from 'react';
 
 const Tetris = lazy(() => import('./games/Tetris').then(module => ({ default: module.Tetris })));
@@ -6,6 +7,7 @@ const TicTacToe = lazy(() => import('./games/TicTacToe').then(module => ({ defau
 const FlappyFly = lazy(() => import('./games/FlappyFly').then(module => ({ default: module.FlappyFly })));
 const Pong = lazy(() => import('./games/Pong').then(module => ({ default: module.Pong })));
 const Twenty48 = lazy(() => import('./games/2048').then(module => ({ default: module.Twenty48 })));
+const Bubbles = lazy(() => import('./games/Bubbles').then(module => ({ default: module.Bubbles })));
 
 
 interface GameCardProps {
@@ -187,6 +189,7 @@ const App: React.FC = () => {
         {activeGame === 'flappyfly' && <FlappyFly onBack={handleBack} />}
         {activeGame === 'pong' && <Pong onBack={handleBack} />}
         {activeGame === '2048' && <Twenty48 onBack={handleBack} />}
+        {activeGame === 'bubbles' && <Bubbles onBack={handleBack} />}
       </Suspense>
     );
   }
@@ -276,21 +279,21 @@ const App: React.FC = () => {
               onClick={() => setActiveGame('2048')}
             />
 
-            {/* Space Invaders */}
-            <GameCard 
-              title="Invaders" 
-              description="Defend earth from aliens."
-              icon={<SpaceIcon />}
-              color="#ef4444"
-              disabled
-            />
-
             {/* Bubble Shooter */}
             <GameCard 
               title="Bubbles" 
               description="Match 3 colors to pop bubbles."
               icon={<BubbleIcon />}
               color="#8b5cf6"
+              onClick={() => setActiveGame('bubbles')}
+            />
+
+            {/* Space Invaders */}
+            <GameCard 
+              title="Invaders" 
+              description="Defend earth from aliens."
+              icon={<SpaceIcon />}
+              color="#ef4444"
               disabled
             />
 
