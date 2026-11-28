@@ -1,5 +1,6 @@
 {
   "name": "Retro Arcade & Board Platform",
   "description": "A multi-game arcade platform",
-  "requestFramePermissions": []
+  "requestFramePermissions": [],
+  "majorCapabilities": []
 }

@@ -8,6 +8,7 @@ const FlappyFly = lazy(() => import('./games/FlappyFly').then(module => ({ defau
 const Pong = lazy(() => import('./games/Pong').then(module => ({ default: module.Pong })));
 const Twenty48 = lazy(() => import('./games/2048').then(module => ({ default: module.Twenty48 })));
 const Bubbles = lazy(() => import('./games/Bubbles').then(module => ({ default: module.Bubbles })));
+const RockPaperScissors = lazy(() => import('./games/RockPaperScissors').then(module => ({ default: module.RockPaperScissors })));
 
 
 interface GameCardProps {
@@ -174,6 +175,21 @@ const SudokuIcon = () => (
   </svg>
 );
 
+const RockPaperScissorsIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-6 h-6 md:w-8 md:h-8">
+    {/* Rock (Polygon Boulder) */}
+    <polygon points="3,11 6,4 11,5 12,11 9,15 4,14" />
+    {/* Paper (Document with folded corner) */}
+    <path d="M14 3h5l2 2v6h-7z" />
+    <line x1="16" y1="7" x2="19" y2="7" />
+    {/* Scissors (Loops + crossed blades) */}
+    <circle cx="14" cy="20" r="2" />
+    <circle cx="20" cy="20" r="2" />
+    <path d="M14.5 18.5L20 13" />
+    <path d="M19.5 18.5L14 13" />
+  </svg>
+);
+
 const App: React.FC = () => {
   const [activeGame, setActiveGame] = useState<string | null>(null);
 
@@ -190,6 +206,7 @@ const App: React.FC = () => {
         {activeGame === 'pong' && <Pong onBack={handleBack} />}
         {activeGame === '2048' && <Twenty48 onBack={handleBack} />}
         {activeGame === 'bubbles' && <Bubbles onBack={handleBack} />}
+        {activeGame === 'rps' && <RockPaperScissors onBack={handleBack} />}
       </Suspense>
     );
   }
@@ -286,6 +303,15 @@ const App: React.FC = () => {
               icon={<BubbleIcon />}
               color="#8b5cf6"
               onClick={() => setActiveGame('bubbles')}
+            />
+
+             {/* Rock Paper Scissors */}
+            <GameCard 
+              title="R.P.S." 
+              description="Rock beats Scissors. Classic hand game."
+              icon={<RockPaperScissorsIcon />}
+              color="#ec4899"
+              onClick={() => setActiveGame('rps')}
             />
 
             {/* Space Invaders */}

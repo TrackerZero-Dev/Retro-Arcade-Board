@@ -559,6 +559,89 @@ class AudioService {
         osc.start(t);
         osc.stop(t + 0.05);
         break;
+
+      // Rock Paper Scissors
+      case 'rpsShoot': {
+        // A quick "swish" noise
+        const bufferSize = this.ctx.sampleRate * 0.1;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+        
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+        
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1000, t);
+        filter.frequency.exponentialRampToValueAtTime(3000, t + 0.1);
+        
+        const noiseGain = this.ctx.createGain();
+        noiseGain.gain.setValueAtTime(0.1, t);
+        noiseGain.gain.exponentialRampToValueAtTime(0.01, t + 0.1);
+        
+        noise.connect(filter);
+        filter.connect(noiseGain);
+        noiseGain.connect(this.sfxGain!);
+        noise.start(t);
+        break;
+      }
+
+      case 'rpsWin': {
+        // Fanfare arpeggio
+        const freqs = [440, 554.37, 659.25, 880]; // A Major
+        freqs.forEach((f, i) => {
+           const o = this.ctx!.createOscillator();
+           o.type = 'triangle';
+           o.frequency.value = f;
+           const g = this.ctx!.createGain();
+           g.gain.setValueAtTime(0, t + i * 0.05);
+           g.gain.linearRampToValueAtTime(0.1, t + i * 0.05 + 0.05);
+           g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.05 + 0.3);
+           o.connect(g);
+           g.connect(this.sfxGain!);
+           o.start(t + i * 0.05);
+           o.stop(t + i * 0.05 + 0.4);
+        });
+        break;
+      }
+
+      case 'rpsLose': {
+        // Dissonant descending
+        const freqs = [300, 212, 150]; 
+        freqs.forEach((f, i) => {
+           const o = this.ctx!.createOscillator();
+           o.type = 'sawtooth';
+           o.frequency.value = f;
+           const g = this.ctx!.createGain();
+           g.gain.setValueAtTime(0, t + i * 0.1);
+           g.gain.linearRampToValueAtTime(0.1, t + i * 0.1 + 0.05);
+           g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.1 + 0.4);
+           o.connect(g);
+           g.connect(this.sfxGain!);
+           o.start(t + i * 0.1);
+           o.stop(t + i * 0.1 + 0.5);
+        });
+        break;
+      }
+      
+      case 'rpsDraw': {
+        // Dull double thud
+        [0, 0.15].forEach(offset => {
+           const o = this.ctx!.createOscillator();
+           o.type = 'square';
+           o.frequency.setValueAtTime(150, t + offset);
+           o.frequency.exponentialRampToValueAtTime(50, t + offset + 0.1);
+           const g = this.ctx!.createGain();
+           g.gain.setValueAtTime(0.1, t + offset);
+           g.gain.exponentialRampToValueAtTime(0.001, t + offset + 0.1);
+           o.connect(g);
+           g.connect(this.sfxGain!);
+           o.start(t + offset);
+           o.stop(t + offset + 0.1);
+        });
+        break;
+      }
     }
   }
 }
